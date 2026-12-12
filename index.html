@@ -1,374 +1,328 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Algorithms Showcase</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            color: #333;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-
-        .header {
-            text-align: center;
-            color: white;
-            margin-bottom: 40px;
-        }
-
-        .header h1 {
-            font-size: 3rem;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-        }
-
-        .header p {
-            font-size: 1.2rem;
-            opacity: 0.9;
-        }
-
-        .tabs {
-            display: flex;
-            background: white;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            margin-bottom: 30px;
-        }
-
-        .tab {
-            flex: 1;
-            padding: 20px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            border: none;
-            background: #f8f9fa;
-            font-size: 1.1rem;
-            font-weight: 500;
-        }
-
-        .tab.active {
-            background: #667eea;
-            color: white;
-        }
-
-        .tab:hover:not(.active) {
-            background: #e9ecef;
-        }
-
-        .content {
-            background: white;
-            border-radius: 10px;
-            padding: 30px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            min-height: 500px;
-        }
-
-        .section {
-            display: none;
-        }
-
-        .section.active {
-            display: block;
-        }
-
-        .demo-container {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            margin-top: 20px;
-        }
-
-        .input-panel, .output-panel {
-            background: #f8f9fa;
-            padding: 20px;
-            border-radius: 8px;
-            border: 1px solid #dee2e6;
-        }
-
-        .input-panel h3, .output-panel h3 {
-            margin-bottom: 15px;
-            color: #495057;
-            border-bottom: 2px solid #667eea;
-            padding-bottom: 10px;
-        }
-
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: 500;
-            color: #495057;
-        }
-
-        .form-group input, .form-group select, .form-group textarea {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ced4da;
-            border-radius: 5px;
-            font-size: 14px;
-        }
-
-        .form-group textarea {
-            height: 100px;
-            resize: vertical;
-        }
-
-        .btn {
-            background: #667eea;
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 16px;
-            transition: background 0.3s ease;
-        }
-
-        .btn:hover {
-            background: #5a6fd8;
-        }
-
-        .btn-secondary {
-            background: #6c757d;
-        }
-
-        .btn-secondary:hover {
-            background: #5a6268;
-        }
-
-        .output {
-            background: #e9ecef;
-            padding: 15px;
-            border-radius: 5px;
-            font-family: 'Courier New', monospace;
-            white-space: pre-wrap;
-            max-height: 300px;
-            overflow-y: auto;
-        }
-
-        .grid-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-top: 15px;
-        }
-
-        .grid-item {
-            background: white;
-            padding: 10px;
-            border-radius: 5px;
-            text-align: center;
-            border: 1px solid #dee2e6;
-        }
-
-        .grid-item.selected {
-            background: #667eea;
-            color: white;
-        }
-
-        .constraint-item {
-            background: #fff3cd;
-            border: 1px solid #ffeaa7;
-            padding: 10px;
-            margin: 5px 0;
-            border-radius: 5px;
-        }
-
-        .action-item {
-            background: #d1ecf1;
-            border: 1px solid #bee5eb;
-            padding: 10px;
-            margin: 5px 0;
-            border-radius: 5px;
-        }
-
-        .plan-step {
-            background: #d4edda;
-            border: 1px solid #c3e6cb;
-            padding: 10px;
-            margin: 5px 0;
-            border-radius: 5px;
-        }
-
-        .itemset {
-            background: #f8d7da;
-            border: 1px solid #f5c6cb;
-            padding: 8px;
-            margin: 3px;
-            border-radius: 3px;
-            display: inline-block;
-        }
-
-        .loading {
-            text-align: center;
-            padding: 20px;
-            color: #667eea;
-        }
-
-        .error {
-            background: #f8d7da;
-            color: #721c24;
-            padding: 10px;
-            border-radius: 5px;
-            margin: 10px 0;
-        }
-
-        .success {
-            background: #d4edda;
-            color: #155724;
-            padding: 10px;
-            border-radius: 5px;
-            margin: 10px 0;
-        }
-
-        @media (max-width: 768px) {
-            .demo-container {
-                grid-template-columns: 1fr;
-            }
-            
-            .header h1 {
-                font-size: 2rem;
-            }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI algorithms showcase</title>
+<meta name="claude:search" content="A guide to three families of classic AI algorithms, each with an interactive visualizer: planners that search a grid, constraint solvers that place N queens on a chessboard, and Apriori mining frequent itemsets from shopping baskets. Each topic explains the question it answers, how every algorithm works and what it guarantees, the key terms, and an exercise to try. Black-and-white pages with red accents, like an interactive algorithms textbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,600;100,700;112,800&display=swap">
+<link rel="stylesheet" href="visualizers/css/visualizer.css">
+<link rel="stylesheet" href="visualizers/css/home.css">
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>🤖 AI Algorithms Showcase</h1>
-            <p>Interactive demonstrations of Constraint Satisfaction, Planning, and Data Mining algorithms</p>
-        </div>
 
-        <div class="tabs">
-            <button class="tab active" onclick="showSection('csp')">Constraint Satisfaction</button>
-            <button class="tab" onclick="showSection('planning')">Automated Planning</button>
-            <button class="tab" onclick="showSection('datamining')">Data Mining</button>
-            <button class="tab" onclick="showSection('about')">About</button>
-        </div>
+<header class="band top hero">
+  <div class="wrap">
+    <h1>Watch AI algorithms decide, one step at a time</h1>
+    <p class="lede">Three families of classic AI algorithms, each with a visualizer where the real code runs on a problem you can change. Pick a topic, guess what will happen, press play, and read what each algorithm does at every step.</p>
 
-        <!-- Constraint Satisfaction Section -->
-        <div id="csp" class="content section active">
-            <h2>Constraint Satisfaction Problems (CSP)</h2>
-            <p>Solve constraint satisfaction problems with backtracking and with maintaining arc consistency (MAC).</p>
-
-            <div class="output-panel" style="margin-top: 20px;">
-                <h3>N-Queens visualizer</h3>
-                <p style="margin-bottom: 20px;">Watch the solvers from <code>src/csp</code> place queens on a board, prune rows and back up, step by step and side by side. Pin or block squares to make the puzzle harder. The solvers are JavaScript ports of the Java code, and <code>npm test</code> checks them against it.</p>
-                <a class="btn" href="visualizers/queens.html" style="display: inline-block; text-decoration: none;">Open the N-Queens visualizer</a>
-            </div>
-        </div>
-
-        <!-- Planning Section -->
-        <div id="planning" class="content section">
-            <h2>Automated Planning</h2>
-            <p>Find action sequences that reach a goal, using breadth-first search, depth-first search, Dijkstra and A*.</p>
-
-            <div class="output-panel" style="margin-top: 20px;">
-                <h3>Planning visualizer</h3>
-                <p style="margin-bottom: 20px;">Draw walls and mud on a grid and watch the planners from <code>src/planning</code> search it, step by step and side by side. They run for real: the visualizer uses JavaScript ports of the Java planners, and <code>npm test</code> checks the ports against the Java code.</p>
-                <a class="btn" href="visualizers/planning.html" style="display: inline-block; text-decoration: none;">Open the planning visualizer</a>
-            </div>
-        </div>
-
-        <!-- Data Mining Section -->
-        <div id="datamining" class="content section">
-            <h2>Data Mining - Association Rules</h2>
-            <p>Discover frequent itemsets and association rules using the Apriori algorithm.</p>
-
-            <div class="output-panel" style="margin-top: 20px;">
-                <h3>Apriori visualizer</h3>
-                <p style="margin-bottom: 20px;">Edit a grid of shopping baskets and watch Apriori from <code>src/datamining</code> join, prune and count itemsets on a lattice, next to a miner that counts every itemset. Then read the association rules with their support and confidence. Apriori runs as a JavaScript port of the Java code, and <code>npm test</code> checks it against the Java code.</p>
-                <a class="btn" href="visualizers/apriori.html" style="display: inline-block; text-decoration: none;">Open the Apriori visualizer</a>
-            </div>
-        </div>
-
-        <!-- About Section -->
-        <div id="about" class="content section">
-            <h2>About This Implementation</h2>
-            <p>This showcase demonstrates a comprehensive Java implementation of fundamental AI algorithms:</p>
-            
-            <div style="margin-top: 20px;">
-                <h3>🔧 Constraint Satisfaction Problems (CSP)</h3>
-                <ul style="margin: 10px 0 20px 20px;">
-                    <li><strong>Backtracking Solver:</strong> Systematic search that checks the constraints after each assignment</li>
-                    <li><strong>MAC Solver:</strong> Maintaining Arc Consistency for efficient search</li>
-                    <li><strong>Heuristic MAC:</strong> Enhanced with variable and value ordering heuristics</li>
-                    <li><strong>Arc Consistency:</strong> AC-1 algorithm for constraint propagation</li>
-                </ul>
-
-                <h3>🗺️ Automated Planning</h3>
-                <ul style="margin: 10px 0 20px 20px;">
-                    <li><strong>Breadth-First Search:</strong> Fewest actions, but ignores action costs</li>
-                    <li><strong>Depth-First Search:</strong> Finds a plan, with no guarantee on length or cost</li>
-                    <li><strong>A* Search:</strong> Cheapest plan when the heuristic never overestimates</li>
-                    <li><strong>Dijkstra:</strong> Cheapest plan, by settling states in order of cost</li>
-                </ul>
-
-                <h3>📊 Data Mining</h3>
-                <ul style="margin: 10px 0 20px 20px;">
-                    <li><strong>Apriori Algorithm:</strong> Efficient frequent itemset mining</li>
-                    <li><strong>Association Rules:</strong> Confidence and support-based rule extraction</li>
-                    <li><strong>Brute Force Rule Mining:</strong> Every split of every frequent itemset into a rule</li>
-                </ul>
-
-                <h3>🏗️ Core Components</h3>
-                <ul style="margin: 10px 0 20px 20px;">
-                    <li><strong>Variable Representation:</strong> Flexible domain specification</li>
-                    <li><strong>Constraint System:</strong> Unary, binary, and complex constraints</li>
-                    <li><strong>Action Framework:</strong> Precondition-effect based actions</li>
-                    <li><strong>Boolean Database:</strong> Transaction-based data representation</li>
-                </ul>
-            </div>
-
-            <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
-                <h3>🎯 Key Features</h3>
-                <p><strong>Modular Design:</strong> Clean separation of concerns with abstract classes and interfaces</p>
-                <p><strong>Extensible:</strong> Easy to add new algorithms and heuristics</p>
-                <p><strong>Efficient:</strong> Optimized implementations with proper data structures</p>
-                <p><strong>Well-Tested:</strong> Comprehensive test suite for all components</p>
-            </div>
-        </div>
+    <div class="cards">
+      <a class="card" href="visualizers/planning.html">
+        <figure class="fig" id="fig-planning" aria-label="A grid with a pond of mud: A* has explored the grey squares and found the red route around the mud"></figure>
+        <h2>Planning</h2>
+        <p class="q">How do I get from here to there?</p>
+        <p>Breadth-first, depth-first, Dijkstra and A* search a grid you draw.</p>
+        <span class="go">Open the visualizer →</span>
+      </a>
+      <a class="card" href="visualizers/queens.html">
+        <figure class="fig" id="fig-queens" aria-label="An 8 by 8 board with three queens placed and the squares they rule out crossed"></figure>
+        <h2>Constraint satisfaction</h2>
+        <p class="q">Which choices break none of the rules?</p>
+        <p>Backtracking and arc consistency place N queens on a board.</p>
+        <span class="go">Open the visualizer →</span>
+      </a>
+      <a class="card" href="visualizers/apriori.html">
+        <figure class="fig" id="fig-apriori" aria-label="Ten grocery baskets as columns and six items as rows: the four baskets holding bread, eggs and milk are marked in red"></figure>
+        <h2>Data mining</h2>
+        <p class="q">What tends to go together?</p>
+        <p>Apriori finds frequent itemsets and rules in shopping baskets.</p>
+        <span class="go">Open the visualizer →</span>
+      </a>
     </div>
 
-    <script>
-        // Tab switching functionality
-        function showSection(sectionName) {
-            // Hide all sections
-            document.querySelectorAll('.section').forEach(section => {
-                section.classList.remove('active');
-            });
-            
-            // Remove active class from all tabs
-            document.querySelectorAll('.tab').forEach(tab => {
-                tab.classList.remove('active');
-            });
-            
-            // Show selected section
-            document.getElementById(sectionName).classList.add('active');
-            
-            // Add active class to clicked tab
-            event.target.classList.add('active');
-        }
+    <nav class="jump scroll" aria-label="On this page">
+      <a href="#learn">How to learn here</a>
+      <a href="#planning">Planning</a>
+      <a href="#csp">Constraint satisfaction</a>
+      <a href="#mining">Data mining</a>
+      <a href="#inside">How it fits together</a>
+    </nav>
+  </div>
+</header>
 
-    </script>
+<section class="band" id="learn" aria-labelledby="learn-title">
+  <div class="wrap">
+    <h2 id="learn-title">How to learn here</h2>
+    <ol class="steps">
+      <li><b>Read the question</b>Each topic below starts with the question its algorithms answer, and the words you'll meet.</li>
+      <li><b>Guess first</b>Every visualizer runs two or more algorithms side by side. Before you press play, pick the one you think will do less work.</li>
+      <li><b>Step through it</b>Press → to move one step. The line under each board says what the algorithm just did and why.</li>
+      <li><b>Change the problem</b>Draw walls, pin queens or edit baskets, and see which algorithm copes. Ctrl+Z undoes.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band topic" id="planning" aria-labelledby="planning-title">
+  <div class="wrap">
+    <p class="kicker">Topic 1 · src/planning</p>
+    <h2 id="planning-title">Planning: how do I get from here to there?</h2>
+    <p class="intro">A planner looks for a sequence of actions that turns the starting state into one that meets the goal. In the visualizer each square of a grid is a state, and each move to a neighbouring square is an action that costs 1, or 5 when it enters mud. The planners differ in which state they look at next.</p>
+    <div class="split">
+      <div class="algos">
+        <div class="algo"><h3>Breadth-first search</h3><div><p>Looks at states in the order it found them, so it spreads out in rings, one step further each time.</p><p class="gets">Finds <b>the fewest actions</b>, but ignores their cost.</p></div></div>
+        <div class="algo"><h3>Depth-first search</h3><div><p>Follows one route as far as it goes and backs up only at dead ends.</p><p class="gets">Finds <b>a plan</b>, often a long one.</p></div></div>
+        <div class="algo"><h3>Dijkstra</h3><div><p>Always looks next at the cheapest state found so far.</p><p class="gets">Finds <b>the cheapest plan</b>.</p></div></div>
+        <div class="algo"><h3>A*</h3><div><p>Adds to the cost so far an estimate of the cost still to go (the heuristic), and looks at the lowest total first.</p><p class="gets">Finds <b>the cheapest plan</b>, usually looking at far fewer states, as long as the estimate never overestimates.</p></div></div>
+      </div>
+      <div class="side">
+        <h3>Words you'll meet</h3>
+        <dl class="terms">
+          <div><dt>State</dt><dd>A situation, here a square.</dd></div>
+          <div><dt>Action</dt><dd>A move from one state to another, with a cost.</dd></div>
+          <div><dt>Open list</dt><dd>States found but not yet looked at (the frontier).</dd></div>
+          <div><dt>Expanded</dt><dd>A state looked at: its neighbours were added.</dd></div>
+          <div><dt>Heuristic</dt><dd>A guess of the cost to the goal. Admissible if it never guesses too high.</dd></div>
+        </dl>
+        <div class="try">
+          <h3>Try this first</h3>
+          <p>On the mud pond, compare BFS with A*. BFS walks straight through the mud and pays 54; A* goes around for 28 and expands fewer squares. Then move A*'s weight to 5: it gets faster, but its plan costs 54 again.</p>
+        </div>
+        <div class="cta">
+          <a class="btn" href="visualizers/planning.html">Open the planning visualizer</a>
+          <a class="src" href="https://github.com/BoualamHamza/AI-desicionMaking/tree/main/src/planning" target="_blank" rel="noopener">The Java code</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band topic" id="csp" aria-labelledby="csp-title">
+  <div class="wrap">
+    <p class="kicker">Topic 2 · src/csp</p>
+    <h2 id="csp-title">Constraint satisfaction: which choices break none of the rules?</h2>
+    <p class="intro">A constraint satisfaction problem has variables, the values each one may take (its domain), and constraints that say which combinations are allowed. In the N-queens puzzle each column is a variable, the row of its queen is the value, and no two queens may share a row or a diagonal.</p>
+    <div class="split">
+      <div class="algos">
+        <div class="algo"><h3>Backtracking</h3><div><p>Fills the variables one by one and checks the constraints after each choice. When a variable has no value left, it takes back the choice before.</p><p class="gets">Finds <b>a solution whenever one exists</b>, but discovers dead ends only by walking into them.</p></div></div>
+        <div class="algo"><h3>MAC</h3><div><p>After each choice, removes the values that can no longer work anywhere (maintaining arc consistency), and backs up as soon as a variable has none left.</p><p class="gets"><b>Far fewer tries</b>, at the cost of more constraint checks per try.</p></div></div>
+        <div class="algo"><h3>Smallest domain first</h3><div><p>MAC that always fills the variable with the fewest values left.</p><p class="gets">Fails fast: <b>hard boards fall in a handful of tries</b>.</p></div></div>
+      </div>
+      <div class="side">
+        <h3>Words you'll meet</h3>
+        <dl class="terms">
+          <div><dt>Variable</dt><dd>Something to decide, here a column's queen.</dd></div>
+          <div><dt>Domain</dt><dd>The values a variable may still take, here rows.</dd></div>
+          <div><dt>Constraint</dt><dd>A rule over one or two variables.</dd></div>
+          <div><dt>Arc consistency</dt><dd>Every value left has a partner value in every other variable.</dd></div>
+          <div><dt>Backtrack</dt><dd>Take back a choice whose consequences all failed.</dd></div>
+        </dl>
+        <div class="try">
+          <h3>Try this first</h3>
+          <p>Load "Hopeless pins": two pinned queens leave no solution. Backtracking needs 13,632 tries to find that out; MAC needs 8. Then pin a queen yourself and watch MAC cross out the squares it attacks.</p>
+        </div>
+        <div class="cta">
+          <a class="btn" href="visualizers/queens.html">Open the N-queens visualizer</a>
+          <a class="src" href="https://github.com/BoualamHamza/AI-desicionMaking/tree/main/src/csp" target="_blank" rel="noopener">The Java code</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band topic" id="mining" aria-labelledby="mining-title">
+  <div class="wrap">
+    <p class="kicker">Topic 3 · src/datamining</p>
+    <h2 id="mining-title">Data mining: what tends to go together?</h2>
+    <p class="intro">Given a list of shopping baskets, find the sets of items that appear together in at least a minimum number of baskets (the frequent itemsets), then turn them into rules such as "bread, eggs → milk", with how often each rule holds.</p>
+    <div class="split">
+      <div class="algos">
+        <div class="algo"><h3>Apriori</h3><div><p>Counts single items, joins frequent itemsets into bigger candidates, and drops a candidate without counting it if any smaller part of it is not frequent.</p><p class="gets">Finds <b>every frequent itemset</b> and counts <b>far fewer</b> when the data is sparse.</p></div></div>
+        <div class="algo"><h3>Association rules</h3><div><p>Splits each frequent itemset into a left and a right side, and measures how often baskets with the left side also hold the right.</p><p class="gets">Gives <b>every rule</b> above a minimum confidence.</p></div></div>
+        <div class="algo"><h3>Count every itemset</h3><div><p>The baseline: counts all 2<sup>n</sup> − 1 possible itemsets.</p><p class="gets">Shows <b>what Apriori saves</b>.</p></div></div>
+      </div>
+      <div class="side">
+        <h3>Words you'll meet</h3>
+        <dl class="terms">
+          <div><dt>Support</dt><dd>The number of baskets holding every item of a set.</dd></div>
+          <div><dt>Frequent</dt><dd>Support at least the minimum you choose.</dd></div>
+          <div><dt>Candidate</dt><dd>An itemset that might be frequent, not counted yet.</dd></div>
+          <div><dt>Pruning</dt><dd>Dropping a candidate that has an infrequent part.</dd></div>
+          <div><dt>Confidence</dt><dd>Support of the whole rule over support of its left side.</dd></div>
+        </dl>
+        <div class="try">
+          <h3>Try this first</h3>
+          <p>On the grocery baskets, Apriori counts 18 of the 63 possible itemsets: nothing with apples is ever built. Then load "Nearly everything together": it still counts 30 of 31, because pruning pays off only when the data is sparse.</p>
+        </div>
+        <div class="cta">
+          <a class="btn" href="visualizers/apriori.html">Open the Apriori visualizer</a>
+          <a class="src" href="https://github.com/BoualamHamza/AI-desicionMaking/tree/main/src/datamining" target="_blank" rel="noopener">The Java code</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band notes how" id="inside" aria-labelledby="inside-title">
+  <div class="wrap">
+    <h2 id="inside-title">How it fits together</h2>
+    <ol class="steps">
+      <li><b>The algorithms are Java</b>The code in <code>src/</code>: <code>representation</code> (variables and constraints), <code>csp</code>, <code>planning</code> and <code>datamining</code>.</li>
+      <li><b>The visualizers port them</b>Each page runs a JavaScript copy in <code>visualizers/js/</code> that makes the same choices in the same order, and records every step to replay.</li>
+      <li><b>Tests keep them in step</b><code>npm test</code> runs the Java on the same problems as the JavaScript and fails if the two disagree.</li>
+    </ol>
+    <div class="runs">
+      <div>
+        <h3>Open the pages</h3>
+        <p>Open <code>index.html</code> in a browser, or serve the folder:</p>
+        <pre><code>python3 serve.py</code></pre>
+      </div>
+      <div>
+        <h3>Run the tests</h3>
+        <p>Needs Node.js 18 or later, and a JDK for the Java checks:</p>
+        <pre><code>npm test</code></pre>
+      </div>
+      <div>
+        <h3>Run the Java demo</h3>
+        <p>Compiles <code>src/</code> and prints a short console demo:</p>
+        <pre><code>javac -d bin $(find src -name '*.java')
+java -cp bin representation.Main</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p>Source on <a href="https://github.com/BoualamHamza/AI-desicionMaking" target="_blank" rel="noopener">GitHub</a>. The pictures at the top are drawn by the same code the visualizers run. The baskets are made-up examples.</p>
+  </div>
+</footer>
+
+<script src="visualizers/js/grid-world.js"></script>
+<script src="visualizers/js/planners.js"></script>
+<script src="visualizers/js/queens.js"></script>
+<script src="visualizers/js/csp-solvers.js"></script>
+<script src="visualizers/js/baskets.js"></script>
+<script>
+{
+  const svg = (w, h, body) => '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' + body + '</svg>';
+  const rect = (x, y, w, h, fill, extra) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + fill + '"' + (extra || '') + '/>';
+  const fmt = n => +n.toFixed(3);
+
+  // A* on the mud pond: the squares it expanded, the ones still open, its route.
+  function planning() {
+    const G = window.GridWorld;
+    const grid = G.preset('mud');
+    const { frames, result } = window.Planners.run('astar', G.toProblem(grid), { heuristic: G.manhattan(grid, 1) });
+    const seen = new Set(frames.map(f => f.node));
+    const open = new Set(frames.flatMap(f => f.added));
+    let body = rect(0, 0, grid.cols, grid.rows, 'var(--ground)');
+    for (let i = 0; i < grid.cells.length; i++) {
+      const x = i % grid.cols;
+      const y = Math.floor(i / grid.cols);
+      const mud = grid.cells[i] === G.MUD;
+      if (mud) body += rect(x, y, 1, 1, 'var(--mud)');
+      if (seen.has(i)) body += rect(x, y, 1, 1, 'var(--seen)', mud ? ' opacity=".75"' : '');
+      else if (open.has(i)) body += rect(x, y, 1, 1, 'var(--open)');
+      if (mud) body += '<path d="M' + (x + 0.3) + ' ' + (y + 0.15) + 'l-.25 .7M' + (x + 0.75) + ' ' + (y + 0.15) + 'l-.25 .7" stroke="var(--mudline)" stroke-width=".06"/>';
+    }
+    let lines = '';
+    for (let x = 1; x < grid.cols; x++) lines += 'M' + x + ' 0V' + grid.rows;
+    for (let y = 1; y < grid.rows; y++) lines += 'M0 ' + y + 'H' + grid.cols;
+    body += '<path d="' + lines + '" stroke="var(--line)" stroke-width=".04"/>';
+    const c = i => [(i % grid.cols) + 0.5, Math.floor(i / grid.cols) + 0.5];
+    body += '<polyline points="' + result.path.map(i => c(i).join(',')).join(' ') + '" fill="none" stroke="var(--path)" stroke-width=".3" stroke-linejoin="round" stroke-linecap="round"/>';
+    for (const [i, fill, ink, letter] of [[grid.start, 'var(--ink)', 'var(--bg)', 'S'], [grid.goal, 'var(--path)', 'var(--on-path)', 'G']]) {
+      const [x, y] = c(i);
+      body += '<circle cx="' + x + '" cy="' + y + '" r=".42" fill="' + fill + '"/><text x="' + x + '" y="' + (y + 0.2) + '" font-size=".55" font-weight="700" text-anchor="middle" fill="' + ink + '">' + letter + '</text>';
+    }
+    body += '<rect x=".03" y=".03" width="' + (grid.cols - 0.06) + '" height="' + (grid.rows - 0.06) + '" fill="none" stroke="var(--ink)" stroke-width=".06"/>';
+    return svg(grid.cols, grid.rows, body);
+  }
+
+  function queen(cx, cy, fill) {
+    const w = 0.66;
+    const tips = [[-0.48, -0.2], [-0.24, -0.36], [0, -0.44], [0.24, -0.36], [0.48, -0.2]];
+    const valleys = [-0.36, -0.12, 0.12, 0.36];
+    let d = 'M' + fmt(cx - 0.34 * w) + ' ' + fmt(cy + 0.28 * w);
+    tips.forEach(([tx, ty], i) => {
+      d += 'L' + fmt(cx + tx * w) + ' ' + fmt(cy + ty * w);
+      if (i < valleys.length) d += 'L' + fmt(cx + valleys[i] * w) + ' ' + fmt(cy + 0.04 * w);
+    });
+    d += 'L' + fmt(cx + 0.34 * w) + ' ' + fmt(cy + 0.28 * w) + 'Z';
+    let out = '<path d="' + d + '" fill="' + fill + '"/>' + rect(fmt(cx - 0.42 * w), fmt(cy + 0.31 * w), fmt(0.84 * w), fmt(0.13 * w), fill);
+    for (const [tx, ty] of tips) out += '<circle cx="' + fmt(cx + tx * w) + '" cy="' + fmt(cy + ty * w - 0.03) + '" r=".045" fill="' + fill + '"/>';
+    return out;
+  }
+
+  // MAC on eight queens, paused with three queens placed: the rows that arc
+  // consistency has already crossed out in the other columns.
+  function queens() {
+    const Q = window.Queens;
+    const board = Q.preset('eight');
+    const n = board.n;
+    const { frames } = window.CspSolvers.solve('mac', Q.toCsp(board));
+    const assign = new Array(n).fill(-1);
+    let dom = Array.from({ length: n }, () => new Set(Array.from({ length: n }, (_, r) => r)));
+    const stack = [];
+    for (let i = 0; i < frames.length; i++) {
+      const f = frames[i];
+      if (f.type === 'assign') {
+        if (assign.filter(a => a >= 0).length === 3) break;
+        stack.push(dom.map(d => new Set(d)));
+        assign[f.var] = f.value;
+        dom[f.var] = new Set([f.value]);
+      } else if (f.type === 'undo' || f.type === 'conflict') {
+        dom = stack.pop();
+        assign[f.var] = -1;
+      } else if (f.type === 'prune') {
+        for (const r of f.values) dom[f.var].delete(r);
+      }
+    }
+    let body = '';
+    for (let c = 0; c < n; c++) {
+      for (let r = 0; r < n; r++) {
+        const gone = assign[c] < 0 && !dom[c].has(r);
+        body += rect(c, r, 1, 1, gone ? 'var(--pruned)' : (r + c) % 2 ? 'var(--sq2)' : 'var(--sq1)');
+        if (gone) body += '<path d="M' + (c + 0.35) + ' ' + (r + 0.35) + 'l.3 .3m0 -.3l-.3 .3" stroke="var(--mute)" stroke-width=".05"/>';
+      }
+      if (assign[c] >= 0) body += queen(c + 0.5, assign[c] + 0.5, 'var(--ink)');
+    }
+    body += '<rect x=".02" y=".02" width="' + (n - 0.04) + '" height="' + (n - 0.04) + '" fill="none" stroke="var(--ink)" stroke-width=".04"/>';
+    return svg(n, n, body);
+  }
+
+  // The grocery baskets, one row per item and one column per basket, with
+  // the baskets that hold {bread, eggs, milk} in red: the support Apriori
+  // counts for that candidate (4 of 10, so it is frequent).
+  function baskets() {
+    const B = window.Baskets;
+    const data = B.preset('groceries');
+    const letters = B.labels(data.items);
+    const mask = ['bread', 'eggs', 'milk'].reduce((m, name) => m | (1 << data.items.indexOf(name)), 0);
+    const cols = data.baskets.length;
+    let body = '';
+    data.items.forEach((name, i) => {
+      const on = !!(mask & (1 << i));
+      body += '<text x=".5" y="' + (i + 0.68) + '" font-size=".5" font-weight="800" text-anchor="middle" fill="' + (on ? 'var(--red)' : 'var(--mute)') + '">' + letters[i] + '</text>';
+      data.baskets.forEach((b, j) => {
+        const has = !!(b & (1 << i));
+        const hit = on && (b & mask) === mask;
+        body += rect(j + 1.05, i + 0.05, 0.9, 0.9, hit ? 'var(--red)' : has ? 'var(--ink)' : 'var(--sq2)');
+      });
+    });
+    return svg(cols + 1, data.items.length, body);
+  }
+
+  for (const [id, draw] of [['fig-planning', planning], ['fig-queens', queens], ['fig-apriori', baskets]]) {
+    try {
+      document.getElementById(id).innerHTML = draw();
+    } catch (e) {
+      document.getElementById(id).textContent = '';
+    }
+  }
+}
+</script>
 </body>
 </html>

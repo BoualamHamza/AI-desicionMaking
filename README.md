@@ -85,7 +85,7 @@ Association rule mining implementation:
    # Then visit http://localhost:8000
    ```
 
-2. **Explore the three main sections:**
+2. **Start from the home page:** it introduces each topic (the question it answers, how each algorithm works and what it guarantees, the key terms, and an exercise to try first) and links to its visualizer:
 
    #### 🔧 Constraint Satisfaction
    - Opens the N-Queens visualizer (`visualizers/queens.html`)
@@ -110,23 +110,16 @@ Association rule mining implementation:
 
 ## 🎨 Features of the Showcase UI
 
-### Interactive Demonstrations
-- **Real-time simulation** of algorithm execution
-- **Performance metrics** (nodes explored, time taken, backtracks)
-- **Visual results** with formatted output
-- **Parameter tuning** for algorithm comparison
+### Home page (`index.html`)
+- One section per topic: the question it answers, each algorithm's idea and guarantee, the words you'll meet, and an exercise to try first
+- The pictures on the cards are drawn by the same code the visualizers run
 
-### Educational Value
-- **Algorithm explanations** and use cases
-- **Performance comparisons** between different approaches
-- **Practical examples** from real-world domains
-- **Interactive learning** through experimentation
-
-### User Experience
-- **Responsive design** that works on all devices
-- **Intuitive interface** with clear sections
-- **Pre-configured examples** for quick testing
-- **Reset functionality** for easy experimentation
+### Visualizers (`visualizers/`)
+- The algorithms run for real, as JavaScript ports of `src/`, checked against the Java code by `npm test`
+- Two or more algorithms side by side on the same problem, with play, step, scrub and speed controls
+- A plain-language explanation of every step, a guess-first prompt, and result bars
+- Editable problems (walls and mud, pinned and blocked squares, baskets), presets, undo, and settings kept in the browser
+- Work at desktop, pane and phone widths, in light and dark themes, and straight from disk with no build step
 
 ## 🔬 Algorithm Details
 
