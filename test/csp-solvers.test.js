@@ -57,16 +57,6 @@ test('MAC never places a queen that clashes, and tries no more assignments than 
   }
 });
 
-test('MACSolver as written prunes nothing but unary constraints', () => {
-  for (const { name, board } of fixtures) {
-    const prunes = run('macAsWritten', board).frames.filter(f => f.type === 'prune');
-    assert.ok(prunes.every(f => f.by === -1), name);
-  }
-  const eight = Q.preset('eight');
-  assert.ok(count(run('macAsWritten', eight).frames, 'assign') > count(run('backtrack', eight).frames, 'assign'),
-    'on 8 queens its rotating column order makes it try more assignments than backtracking');
-});
-
 test('smallest domain first takes the pinned columns first', () => {
   const b = Q.preset('trap');
   const first = run('macMrv', b).frames.find(f => f.type === 'assign');

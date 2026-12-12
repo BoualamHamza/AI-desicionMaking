@@ -4,14 +4,18 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 
+import csp.ArcConsistency;
 import csp.BacktrackSolver;
 import csp.DomainSizeVariableHeuristic;
 import csp.HeuristicMACSolver;
 import csp.MACSolver;
+import csp.RandomValueHeuristic;
 import csp.ValueHeuristic;
 import representation.Constraint;
 import representation.DifferenceConstraint;
@@ -25,7 +29,10 @@ import representation.Variable;
  * Input: a text file of boards, each introduced by "board <name>" and written
  * with . free, Q pinned queen, x blocked square.
  * Output: one line per board and solver, "<name> <solver> none" or
- * "<name> <solver> <row of Q1> <row of Q2> ..." with 0-based rows.
+ * "<name> <solver> <row of Q1> <row of Q2> ..." with 0-based rows; then, for
+ * each row r of column 1, "<name> ac1 <r> ok|wipeout <domain of Q1>|<domain
+ * of Q2>|..." after ArcConsistency.ac1 on the full domains with Q1 = r, each
+ * domain as comma-separated rows in order, or "-" when empty.
  *
  * Variables and domains are LinkedHashSets in column and row order, so
  * BacktrackSolver and MACSolver search in the same order as the ports.
@@ -103,10 +110,30 @@ public class QueensCrossCheck {
 		build(rows);
 		report(name, "backtrack", new BacktrackSolver(new LinkedHashSet<>(vars), constraints).solve());
 		build(rows);
-		report(name, "macAsWritten", new MACSolver(new LinkedHashSet<>(vars), constraints).solve());
+		report(name, "mac", new MACSolver(new LinkedHashSet<>(vars), constraints).solve());
 		build(rows);
 		report(name, "heuristicMac", new HeuristicMACSolver(new LinkedHashSet<>(vars), constraints,
 				new DomainSizeVariableHeuristic(false), new InOrder()).solve());
+		build(rows);
+		report(name, "heuristicRandom", new HeuristicMACSolver(new LinkedHashSet<>(vars), constraints,
+				new DomainSizeVariableHeuristic(false), new RandomValueHeuristic(new Random(1))).solve());
+		for (int r = 0; r < rows.size(); r++) {
+			build(rows);
+			Map<Variable, Set<Object>> domains = new HashMap<>();
+			for (Variable v : vars) domains.put(v, new LinkedHashSet<>(v.getDomain()));
+			domains.put(vars.get(0), new LinkedHashSet<>(Arrays.asList((Object) r)));
+			boolean ok = new ArcConsistency(constraints).ac1(domains);
+			StringBuilder line = new StringBuilder(name + " ac1 " + r + (ok ? " ok " : " wipeout "));
+			for (int c = 0; c < vars.size(); c++) {
+				List<Integer> left = new ArrayList<>();
+				for (Object value : domains.get(vars.get(c))) left.add((Integer) value);
+				java.util.Collections.sort(left);
+				line.append(c > 0 ? "|" : "");
+				if (left.isEmpty()) line.append('-');
+				for (int i = 0; i < left.size(); i++) line.append(i > 0 ? "," : "").append(left.get(i));
+			}
+			System.out.println(line);
+		}
 	}
 
 	public static void main(String[] args) throws Exception {

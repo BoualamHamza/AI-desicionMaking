@@ -24,11 +24,10 @@
  *   { type: 'wipeout', var }                var's domain is empty
  *
  * Solvers:
- *   backtrack     BacktrackSolver.bt_solve, as written
- *   macAsWritten  MACSolver, as written (see the note on that function)
- *   mac           MACSolver with arc consistency working as intended
+ *   backtrack     BacktrackSolver.bt_solve
+ *   mac           MACSolver
  *   macMrv        HeuristicMACSolver with DomainSizeVariableHeuristic(false)
- *                 and values in order, arc consistency working as intended
+ *                 and values in domain order
  */
 (function (root, factory) {
   const api = factory();
@@ -118,9 +117,9 @@
     }
   }
 
-  // ArcConsistency.ac1, revising the domains in D (the Java revises each
-  // variable's own getDomain() instead) and stopping at the first empty
-  // domain. Returns the index of an emptied variable, or -1.
+  // ArcConsistency.ac1 on the domains in D. It stops at the first empty
+  // domain, where the Java finishes its pass first; the answer is the same.
+  // Returns the index of an emptied variable, or -1.
   function* ac1(ctx, D) {
     yield* nodeConsistency(ctx, D);
     for (let x = 0; x < ctx.n; x++) if (!D[x].size) return x;
@@ -190,8 +189,10 @@
     return run(ctx, () => solve([], csp.vars.map((_, i) => i)));
   }
 
-  // MAC as intended: after each assignment the variable's domain is { value },
-  // ac1 prunes the other domains, and a failed branch restores them.
+  // MACSolver.MAC and HeuristicMACSolver.mac: ac1 first, then for each value
+  // of the chosen variable, search on a copy of the domains with that
+  // variable narrowed to the value (AbstractSolver.narrowed), so whatever
+  // ac1 removes below is restored when the value fails.
   // pick chooses the next variable from the unassigned ones.
   function macWith(pick) {
     return function (csp, options) {
@@ -235,63 +236,10 @@
     return best;
   }
 
-  // MACSolver, as written. Two things keep its arc consistency from doing
-  // anything during the search:
-  //  - ArcConsistency.ac1 revises x.getDomain(), each variable's own domain,
-  //    not the search domains it is given, so only node consistency (unary
-  //    constraints) reaches the domains the search uses;
-  //  - the assigned variable's domain is never narrowed to its value, so the
-  //    domains ac1 sees never change as queens are placed.
-  // It also re-adds a variable at the end of its list after a failure, so
-  // the variable order rotates. The search is backtracking plus ac1's cost.
-  function macAsWritten(csp, options) {
-    const ctx = setup(csp, options);
-    const own = csp.vars.map(v => new Set(v.domain)); // what ac1 actually revises
-    const V = csp.vars.map((_, i) => i);
-    const D = csp.vars.map(v => new Set(v.domain)); // MACSolver's ED
-    function* ac1AsWritten() {
-      yield* nodeConsistency(ctx, D);
-      for (let x = 0; x < ctx.n; x++) if (!D[x].size) return false;
-      let change;
-      do {
-        change = false;
-        for (let xi = 0; xi < ctx.n; xi++) {
-          for (let xj = 0; xj < ctx.n; xj++) {
-            if (revise(ctx, xi, own[xi], xj, own[xj]).length) change = true;
-          }
-        }
-      } while (change);
-      return own.every(d => d.size > 0);
-    }
-    function* mac(assign) {
-      if (!V.length) return assign;
-      if (!(yield* ac1AsWritten())) return null;
-      const x = V.shift();
-      for (const v of [...D[x]]) {
-        const next = assign.slice();
-        next[x] = v;
-        yield { type: 'assign', var: x, value: v, narrow: false };
-        const c = broken(ctx, next);
-        if (c) {
-          yield conflictFrame(x, v, c);
-          continue;
-        }
-        const r = yield* mac(next);
-        if (r) return r;
-        yield { type: 'undo', var: x, value: v };
-      }
-      V.push(x);
-      yield { type: 'backtrack', var: x };
-      return null;
-    }
-    return run(ctx, () => mac([]));
-  }
-
   const SOLVERS = {
     backtrack,
     mac: macWith(unassigned => unassigned[0]),
     macMrv: macWith(smallestDomain),
-    macAsWritten,
   };
 
   function solve(name, csp, options) {

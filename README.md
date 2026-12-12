@@ -90,7 +90,7 @@ Association rule mining implementation:
    #### 🔧 Constraint Satisfaction
    - Opens the N-Queens visualizer (`visualizers/queens.html`)
    - Pick a board size (4 to 10) or a preset, and pin or block squares (unary constraints)
-   - Run Backtracking, MAC, MAC with smallest-domain-first, and `MACSolver` as written side by side, and step, play or scrub through each search
+   - Run Backtracking, MAC and MAC with smallest-domain-first side by side, and step, play or scrub through each search
    - See pruned rows, clashes and backtracks on the board, and compare assignments tried with constraint checks
    - The solvers are JavaScript ports of `src/csp`, checked against the Java code by `npm test`
 
@@ -138,16 +138,11 @@ Association rule mining implementation:
 - Chronological backtracking
 
 **MAC Solver (Maintaining Arc Consistency):**
-- Meant to enforce arc consistency after each assignment, so dead branches are cut before they are explored
+- Enforces arc consistency after each assignment, on a copy of the domains with the assigned variable narrowed to its value, so dead branches are cut before they are explored
 - Tries far fewer assignments than backtracking, at the cost of more constraint checks
 
 **Heuristic MAC:**
 - Combines MAC with variable ordering (domain size or number of constraints) and a value ordering
-
-**Known issues in `src/csp`** (the N-Queens visualizer shows their effect):
-- `ArcConsistency.ac1` revises each variable's own `getDomain()` instead of the domains it is given, so in `MACSolver` the search never sees the pruning, and the variables' domains are changed permanently.
-- `MACSolver` and `HeuristicMACSolver` don't narrow the assigned variable's domain to its value, so arc consistency has nothing to propagate. In practice `MACSolver` searches like backtracking.
-- `RandomValueHeuristic.ordering` iterates over its own empty list instead of the domain, so it returns no values and `HeuristicMACSolver` with it finds no solution.
 
 ### Automated Planning
 
@@ -181,8 +176,6 @@ Association rule mining implementation:
 - For every frequent itemset Z and non-empty proper subset X, the rule X → Z \ X with support(Z) and confidence support(Z) / support(X)
 - Kept when the confidence reaches the minimum
 
-**Known issue in `src/datamining`:** `BruteForceAssociationRuleMiner.extract` takes a premise's conclusion to be the last candidate premise in `HashSet` order that shares no item with it, instead of the rest of the itemset. For itemsets of three or more items, some rules get a smaller conclusion and the larger itemset's frequency, some real rules are missing, and some rules appear twice. `Apriori` itself is correct.
-
 ## 🧪 Testing
 
 `representation.Main` runs a console demo of the core classes:
@@ -200,7 +193,7 @@ npm test
 - `test/planners.test.js` checks the JavaScript planners on preset, maze and random maps: every plan is legal, BFS finds the fewest steps, and Dijkstra and A* (with an admissible heuristic) find the cheapest plan.
 - `test/csp-solvers.test.js` checks the JavaScript CSP solvers on N-Queens boards against a brute-force reference: each finds a solution exactly when one exists, backtracking returns the first one in row order, and MAC never tries a clashing queen.
 - `test/miners.test.js` checks the JavaScript miners on basket datasets against a direct count of every itemset: both find exactly the frequent itemsets, Apriori prunes only candidates with an infrequent subset, and the rules cover every split with the right confidence.
-- `test/java-cross-check.test.js` compiles `src/` and runs the Java code on the same problems through `test/java/GridCrossCheck.java`, `test/java/QueensCrossCheck.java` and `test/java/DataMiningCrossCheck.java`. Planners must agree on whether a plan exists and on its length or cost; `BacktrackSolver` and `MACSolver` must return exactly the same solution as their ports; `Apriori` must find exactly the same frequent itemsets and frequencies, and the two-item rules must match. It is skipped when `javac` is not installed.
+- `test/java-cross-check.test.js` compiles `src/` and runs the Java code on the same problems through `test/java/GridCrossCheck.java`, `test/java/QueensCrossCheck.java` and `test/java/DataMiningCrossCheck.java`. Planners must agree on whether a plan exists and on its length or cost; `BacktrackSolver` and `MACSolver` must return exactly the same solution as their ports, `ArcConsistency.ac1` must prune exactly what arc consistency removes, and `HeuristicMACSolver` must solve every board that has a solution; `Apriori` and `BruteForceAssociationRuleMiner` must return exactly the same frequent itemsets and rules. `test/java/EdgeCaseCheck.java` covers cases the boards don't reach, such as equal values held in different objects. It is skipped when `javac` is not installed.
 
 ## 📈 Performance Characteristics
 

@@ -12,7 +12,7 @@ public class RandomValueHeuristic implements ValueHeuristic {
 	private Random randomGenerator;
 	
 	public RandomValueHeuristic(Random randomGenerator) {
-		this.randomGenerator = new Random();
+		this.randomGenerator = randomGenerator;
 	}
 	/**
 	 * Cette methoe retourne une liste contenant les valeurs du domaine, ordonnées selon l’heuristique(la meilleure en premier)
@@ -22,10 +22,7 @@ public class RandomValueHeuristic implements ValueHeuristic {
 	 * **/
 	@Override
 	public List<Object> ordering(Variable variable, Set<Object> domain) {
-		List<Object> list = new ArrayList<Object>();
-		for(Object elem : list) {
-			list.add(elem);
-		}
+		List<Object> list = new ArrayList<Object>(domain);
 		Collections.shuffle(list, randomGenerator);
 		return list;
 		

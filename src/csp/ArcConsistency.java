@@ -120,7 +120,7 @@ public class ArcConsistency {
     		change = false;
     		for(Variable xi : domains.keySet()) {
     			for(Variable xj : domains.keySet()) {
-    				if(this.revise(xi, xi.getDomain(), xj, xj.getDomain())) {
+    				if(this.revise(xi, domains.get(xi), xj, domains.get(xj))) {
     					change = true;
     				}
     				
@@ -130,7 +130,7 @@ public class ArcConsistency {
     	}while(change);
     	
     	for(Variable x : domains.keySet()) {
-    		if(x.getDomain().isEmpty()) {
+    		if(domains.get(x).isEmpty()) {
     			return false;
     		}
     	}

@@ -46,7 +46,7 @@
         <span class="lab">Side by side</span>
         <div class="seg" role="group" aria-label="Number of solvers side by side" id="count">
           <button type="button" data-count="2">2</button>
-          <button type="button" data-count="4">4</button>
+          <button type="button" data-count="3">3</button>
         </div>
       </div>
     </div>
@@ -105,36 +105,22 @@
         <p class="pick">After each queen, maintains arc consistency.</p>
         <p>It shrinks the new queen's column to its row, then runs AC-1. Any row of any column with no compatible row left in some other column is removed (grey ×). If a column is left with no rows, it abandons the branch before placing another queen.</p>
         <p>It never places a queen that clashes, so it tries far fewer assignments, but each costs many constraint checks: compare the bars.</p>
-        <p><a href="https://github.com/BoualamHamza/AI-desicionMaking/blob/main/src/csp/ArcConsistency.java" target="_blank" rel="noopener">ArcConsistency.java</a></p>
+        <p><a href="https://github.com/BoualamHamza/AI-desicionMaking/blob/main/src/csp/MACSolver.java" target="_blank" rel="noopener">MACSolver.java</a> · <a href="https://github.com/BoualamHamza/AI-desicionMaking/blob/main/src/csp/ArcConsistency.java" target="_blank" rel="noopener">ArcConsistency.java</a></p>
       </article>
       <article>
         <h3>MAC, smallest domain first</h3>
         <p class="pick">The same pruning, but it fills the column with the fewest rows left.</p>
-        <p>This is <code>DomainSizeVariableHeuristic(false)</code>: fail first. A pinned column has one row, so it goes first, and a column about to run out is tried before it can waste effort elsewhere. Ties go to the leftmost column.</p>
+        <p>This is <code>DomainSizeVariableHeuristic(false)</code>: fail first. A pinned column has one row, so it goes first, and a column about to run out is tried before it can waste effort elsewhere. Here ties go to the leftmost column; the Java breaks ties in <code>HashSet</code> order.</p>
         <p>The numbers under each board are the rows left per column.</p>
         <p><a href="https://github.com/BoualamHamza/AI-desicionMaking/blob/main/src/csp/HeuristicMACSolver.java" target="_blank" rel="noopener">HeuristicMACSolver.java</a></p>
       </article>
-      <article>
-        <h3>MACSolver.java as written</h3>
-        <p class="pick">The Java MAC as it runs today.</p>
-        <p>Its arc consistency never reaches the domains the search uses, so nothing is pruned beyond blocked and pinned squares. It behaves like backtracking that pays for a full AC-1 pass before every choice.</p>
-        <p>After a failure, it puts the column back at the end of its list, so the column order shifts as it goes.</p>
-        <p><a href="https://github.com/BoualamHamza/AI-desicionMaking/blob/main/src/csp/MACSolver.java" target="_blank" rel="noopener">MACSolver.java</a></p>
-      </article>
     </div>
-    <h3 class="sub">What <code>src/csp</code> does today</h3>
-    <ul class="bugs">
-      <li><code>ArcConsistency.ac1</code> revises <code>xi.getDomain()</code>, each variable's own domain, instead of <code>domains.get(xi)</code>. The search never sees the pruning, and the variables' domains change permanently: on 2 or 3 queens they are emptied.</li>
-      <li>Neither <code>MACSolver</code> nor <code>HeuristicMACSolver</code> shrinks the assigned column's domain to its row, so arc consistency always starts from full domains and has nothing to propagate.</li>
-      <li><code>RandomValueHeuristic.ordering</code> copies from its own empty list instead of the domain, so it returns no values. <code>HeuristicMACSolver</code> with it reports no solution, even for 8 queens.</li>
-    </ul>
-    <p class="model">The MAC and smallest-domain panels run those solvers with the first two points fixed and values tried in order. The last panel runs <code>MACSolver</code> exactly as written.</p>
   </div>
 </section>
 
 <footer class="band">
   <div class="wrap">
-    <p>The solvers run in your browser as JavaScript ports of <code>src/csp</code>. <code>npm test</code> runs the Java solvers on the same boards: Backtracking and <code>MACSolver</code> as written must find exactly the same solution as their ports.</p>
+    <p>The solvers run in your browser as JavaScript ports of <code>src/csp</code>. <code>npm test</code> runs the Java solvers on the same boards: <code>BacktrackSolver</code> and <code>MACSolver</code> must find exactly the same solution as their ports, and <code>ArcConsistency.ac1</code> must prune exactly the rows that arc consistency removes.</p>
     <p>Keys: Space plays or pauses, ← and → step, Home and End jump, Ctrl+Z undoes a board edit. Your board and settings are kept in this browser. Also see <a href="planning.html">planning on a grid</a> and <a href="apriori.html">Apriori on shopping baskets</a>.</p>
   </div>
 </footer>

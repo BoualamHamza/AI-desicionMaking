@@ -7,7 +7,6 @@
     backtrack: { label: 'Backtracking', name: 'Backtracking', file: 'BacktrackSolver.java', rule: 'Columns left to right, rows top to bottom; checks constraints after each queen.' },
     mac: { label: 'MAC', name: 'MAC', file: 'MACSolver.java', rule: 'After each queen, arc consistency removes rows that can no longer work.' },
     macMrv: { label: 'MAC, smallest domain', name: 'MAC, smallest domain first', file: 'HeuristicMACSolver.java', rule: 'Like MAC, but always fills the column with the fewest rows left.' },
-    macAsWritten: { label: 'MACSolver.java as written', name: 'MACSolver.java as written', file: 'MACSolver.java', rule: 'The Java MAC today: its arc consistency never reaches the search.' },
   };
   const SRC = 'https://github.com/BoualamHamza/AI-desicionMaking/blob/main/src/csp/';
   const SPEEDS = [1, 2, 5, 10, 20, 40, 80, 160, 400];
@@ -18,7 +17,7 @@
   const st = {
     board: Q.preset('eight'),
     preset: 'eight',
-    cfg: ['backtrack', 'mac', 'macMrv', 'macAsWritten'],
+    cfg: ['backtrack', 'mac', 'macMrv'],
     count: 2,
     tool: 'pin',
     speed: 4,
@@ -251,7 +250,6 @@
   /* ---------- Text ---------- */
 
   function say(v) {
-    const name = st.cfg[v.i];
     const f = frames(v);
     const r = v.trace.result;
     const b = st.board;
@@ -260,9 +258,7 @@
       const checks = plural(f.length ? f[f.length - 1].checks : 0, 'constraint check');
       if (r.aborted) return 'Stopped after ' + num(f.length) + ' steps: this board is too big a search to replay here.';
       if (!r.found) return 'No solution: every branch failed, after ' + tried + ' and ' + checks + '.';
-      let s = 'Solved after ' + tried + ' and ' + checks + ': rows ' + r.solution.map(x => x + 1).join(' ') + '.';
-      if (name === 'macAsWritten') s += ' Its arc consistency removed nothing along the way.';
-      return s;
+      return 'Solved after ' + tried + ' and ' + checks + ': rows ' + r.solution.map(x => x + 1).join(' ') + '.';
     }
     if (!v.applied) {
       const edits = b.pins.some(p => p >= 0) || b.blocked.some(x => x);
@@ -271,7 +267,6 @@
     const fr = f[v.applied - 1];
     const x = q(fr.var);
     if (fr.type === 'assign') {
-      if (name === 'macAsWritten') return 'Try ' + x + ' in row ' + (fr.value + 1) + '. ac1 ran first and removed nothing.';
       return fr.narrow ? 'Place ' + x + ' in row ' + (fr.value + 1) + ', so its domain is just that row. Arc consistency runs next.' : 'Try ' + x + ' in row ' + (fr.value + 1) + '.';
     }
     if (fr.type === 'conflict') {
@@ -322,6 +317,7 @@
 
   function buildPanels() {
     $('panels').innerHTML = Array.from({ length: st.count }, (_, i) => panelHTML(i)).join('');
+    $('panels').classList.toggle('three', st.count === 3);
     views = Array.from({ length: st.count }, (_, i) => {
       const canvas = $('cv-' + i);
       const v = { i, canvas, ctx: canvas.getContext('2d') };
@@ -587,8 +583,8 @@
       return;
     }
     st.preset = Q.PRESETS.some(p => p.id === d.preset) ? d.preset : 'custom';
-    if (Array.isArray(d.cfg) && d.cfg.length === 4 && d.cfg.every(c => SOLVERS[c])) st.cfg = d.cfg.slice();
-    if (d.count === 2 || d.count === 4) st.count = d.count;
+    if (Array.isArray(d.cfg) && d.cfg.length === 3 && d.cfg.every(c => SOLVERS[c])) st.cfg = d.cfg.slice();
+    if (d.count === 2 || d.count === 3) st.count = d.count;
     if (['pin', 'block', 'erase'].includes(d.tool)) st.tool = d.tool;
     if (Number.isInteger(d.speed) && d.speed >= 0 && d.speed < SPEEDS.length) st.speed = d.speed;
   }
