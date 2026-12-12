@@ -102,10 +102,11 @@ Association rule mining implementation:
    - The planners are JavaScript ports of `src/planning`, checked against the Java code by `npm test`
 
    #### 📊 Data Mining
-   - Analyze market basket data and web usage patterns
-   - Discover frequent itemsets and association rules
-   - Experiment with support and confidence thresholds
-   - Input custom transaction datasets
+   - Opens the Apriori visualizer (`visualizers/apriori.html`)
+   - Edit a grid of baskets (up to 6 items and 16 baskets) or load a preset, and set the minimum support in baskets
+   - Watch Apriori join, prune and count candidates on the itemset lattice, next to a miner that counts every itemset
+   - Read the association rules with their support and confidence, filtered by a minimum confidence
+   - Apriori is a JavaScript port of `src/datamining/Apriori.java`, checked against the Java code by `npm test`
 
 ## 🎨 Features of the Showcase UI
 
@@ -173,14 +174,14 @@ Association rule mining implementation:
 ### Data Mining
 
 **Apriori Algorithm:**
-- Efficient frequent itemset mining
-- Uses downward closure property
-- Generates candidate itemsets systematically
+- Counts single items, then joins frequent itemsets of size k that share their first k − 1 items into candidates of size k + 1
+- Uses the downward closure property: a candidate with an infrequent subset is pruned without being counted
 
 **Association Rules:**
-- Confidence and support-based extraction
-- Identifies meaningful relationships
-- Supports custom minimum thresholds
+- For every frequent itemset Z and non-empty proper subset X, the rule X → Z \ X with support(Z) and confidence support(Z) / support(X)
+- Kept when the confidence reaches the minimum
+
+**Known issue in `src/datamining`:** `BruteForceAssociationRuleMiner.extract` takes a premise's conclusion to be the last candidate premise in `HashSet` order that shares no item with it, instead of the rest of the itemset. For itemsets of three or more items, some rules get a smaller conclusion and the larger itemset's frequency, some real rules are missing, and some rules appear twice. `Apriori` itself is correct.
 
 ## 🧪 Testing
 
@@ -198,7 +199,8 @@ npm test
 
 - `test/planners.test.js` checks the JavaScript planners on preset, maze and random maps: every plan is legal, BFS finds the fewest steps, and Dijkstra and A* (with an admissible heuristic) find the cheapest plan.
 - `test/csp-solvers.test.js` checks the JavaScript CSP solvers on N-Queens boards against a brute-force reference: each finds a solution exactly when one exists, backtracking returns the first one in row order, and MAC never tries a clashing queen.
-- `test/java-cross-check.test.js` compiles `src/` and runs the Java code on the same problems through `test/java/GridCrossCheck.java` and `test/java/QueensCrossCheck.java`. Planners must agree on whether a plan exists and on its length or cost; `BacktrackSolver` and `MACSolver` must return exactly the same solution as their ports. It is skipped when `javac` is not installed.
+- `test/miners.test.js` checks the JavaScript miners on basket datasets against a direct count of every itemset: both find exactly the frequent itemsets, Apriori prunes only candidates with an infrequent subset, and the rules cover every split with the right confidence.
+- `test/java-cross-check.test.js` compiles `src/` and runs the Java code on the same problems through `test/java/GridCrossCheck.java`, `test/java/QueensCrossCheck.java` and `test/java/DataMiningCrossCheck.java`. Planners must agree on whether a plan exists and on its length or cost; `BacktrackSolver` and `MACSolver` must return exactly the same solution as their ports; `Apriori` must find exactly the same frequent itemsets and frequencies, and the two-item rules must match. It is skipped when `javac` is not installed.
 
 ## 📈 Performance Characteristics
 
@@ -232,7 +234,7 @@ npm test
 ### Adding New Data Mining Algorithms
 1. Extend `AbstractItemsetMiner` or `AbstractAssociationRuleMiner`
 2. Implement the mining logic
-3. Add performance tests
+3. To show it in the visualizer, port it to `visualizers/js/miners.js` as a generator that yields a frame per step, and add it to `test/java/DataMiningCrossCheck.java` so `npm test` compares the two
 
 ## 🤝 Contributing
 

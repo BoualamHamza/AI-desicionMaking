@@ -10,8 +10,11 @@ const G = require('../visualizers/js/grid-world.js');
 const P = require('../visualizers/js/planners.js');
 const Q = require('../visualizers/js/queens.js');
 const S = require('../visualizers/js/csp-solvers.js');
+const Bk = require('../visualizers/js/baskets.js');
+const Mn = require('../visualizers/js/miners.js');
 const grids = require('./fixtures.js').fixtures;
 const boards = require('./queens-fixtures.js').fixtures;
+const datasets = require('./baskets-fixtures.js').fixtures;
 
 const root = path.join(__dirname, '..');
 const skip = !hasJava() && 'needs javac and java';
@@ -107,5 +110,46 @@ test('Java CSP solvers and their JavaScript ports agree', { skip }, () => {
     const heuristic = get('heuristicMac');
     assert.equal(heuristic !== null, js('macMrv') !== null, name + ': HeuristicMACSolver finds a solution exactly when the port does');
     if (heuristic) assert.ok(Q.isSolution(board, heuristic), name + ': HeuristicMACSolver returns a valid solution');
+  }
+});
+
+// Apriori must find exactly the same frequent itemsets and frequencies as its
+// port. For rules, only those over two items are compared:
+// BruteForceAssociationRuleMiner picks a smaller conclusion for some rules
+// from itemsets of three or more items (see README), and can list a
+// two-item rule a second time with the larger itemset's frequency.
+test('Java data mining and the JavaScript port agree', { skip }, () => {
+  const input = datasets.map(f => 'dataset ' + f.name + ' ' + f.mins.join(',') + '\n' + Bk.stringify(f.data) + '\n').join('\n');
+  const java = new Map();
+  const entry = key => java.get(key) || java.set(key, { itemsets: [], rules: [] }).get(key);
+  for (const [name, min, kind, ...rest] of runJava('DataMiningCrossCheck', input)) {
+    if (kind === 'itemset') entry(name + ' ' + min).itemsets.push({ items: rest[0], frequency: +rest[1] });
+    else if (kind === 'rule') entry(name + ' ' + min).rules.push({ premise: rest[0], conclusion: rest[1], frequency: +rest[2], confidence: +rest[3] });
+  }
+  for (const { name, data, mins } of datasets) {
+    const n = data.baskets.length;
+    const key = mask => Bk.names(data, mask).join('+');
+    for (const min of mins) {
+      const label = name + ' at ' + min + ' of ' + n;
+      const j = java.get(name + ' ' + min) || { itemsets: [], rules: [] };
+      const frequent = Mn.mine('apriori', data, min).result.frequent;
+      const jsSets = [...frequent].map(([mask, count]) => key(mask) + ' ' + count).sort();
+      const javaSets = j.itemsets.map(s => s.items + ' ' + Math.round(s.frequency * n)).sort();
+      assert.deepEqual(javaSets, jsSets, label + ': Apriori itemsets');
+      for (const s of j.itemsets) {
+        const mask = s.items.split('+').reduce((m, item) => m | (1 << data.items.indexOf(item)), 0);
+        assert.ok(Math.abs(s.frequency - frequent.get(mask) / n) < 1e-6, label + ': frequency of ' + s.items);
+      }
+
+      const pairs = Mn.rules(frequent, 0).filter(r => Mn.bits(r.premise | r.conclusion) === 2);
+      const javaPairs = j.rules.filter(r => r.premise.split('+').length + r.conclusion.split('+').length === 2);
+      const ids = list => [...new Set(list.map(r => r.premise + ' -> ' + r.conclusion))].sort();
+      assert.deepEqual(ids(javaPairs), ids(pairs.map(r => ({ premise: key(r.premise), conclusion: key(r.conclusion) }))), label + ': two-item rules');
+      for (const r of pairs) {
+        const same = javaPairs.filter(x => x.premise === key(r.premise) && x.conclusion === key(r.conclusion));
+        for (const x of same) assert.ok(Math.abs(x.confidence - r.confidence) < 1e-6, label + ': confidence of ' + x.premise + ' -> ' + x.conclusion);
+        assert.ok(same.some(x => Math.abs(x.frequency - r.support / n) < 1e-6), label + ': frequency of ' + key(r.premise) + ' -> ' + key(r.conclusion));
+      }
+    }
   }
 });
