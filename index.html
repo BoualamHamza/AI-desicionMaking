@@ -268,43 +268,12 @@
         <!-- Constraint Satisfaction Section -->
         <div id="csp" class="content section active">
             <h2>Constraint Satisfaction Problems (CSP)</h2>
-            <p>Solve constraint satisfaction problems using various algorithms like backtracking, MAC, and arc consistency.</p>
-            
-            <div class="demo-container">
-                <div class="input-panel">
-                    <h3>Problem Setup</h3>
-                    <div class="form-group">
-                        <label>Problem Type:</label>
-                        <select id="cspProblemType">
-                            <option value="sudoku">Sudoku Puzzle</option>
-                            <option value="nqueens">N-Queens Problem</option>
-                            <option value="map">Map Coloring</option>
-                            <option value="custom">Custom Problem</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Algorithm:</label>
-                        <select id="cspAlgorithm">
-                            <option value="backtrack">Backtracking</option>
-                            <option value="mac">MAC (Maintaining Arc Consistency)</option>
-                            <option value="heuristic">Heuristic MAC</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Variable Heuristic:</label>
-                        <select id="cspVarHeuristic">
-                            <option value="domain">Domain Size</option>
-                            <option value="constraints">Number of Constraints</option>
-                            <option value="random">Random</option>
-                        </select>
-                    </div>
-                    <button class="btn" onclick="solveCSP()">Solve CSP</button>
-                    <button class="btn btn-secondary" onclick="resetCSP()">Reset</button>
-                </div>
-                <div class="output-panel">
-                    <h3>Solution & Analysis</h3>
-                    <div id="cspOutput" class="output">Select a problem and algorithm to start...</div>
-                </div>
+            <p>Solve constraint satisfaction problems with backtracking and with maintaining arc consistency (MAC).</p>
+
+            <div class="output-panel" style="margin-top: 20px;">
+                <h3>N-Queens visualizer</h3>
+                <p style="margin-bottom: 20px;">Watch the solvers from <code>src/csp</code> place queens on a board, prune rows and back up, step by step and side by side. Pin or block squares to make the puzzle harder. The solvers are JavaScript ports of the Java code, and <code>npm test</code> checks them against it.</p>
+                <a class="btn" href="visualizers/queens.html" style="display: inline-block; text-decoration: none;">Open the N-Queens visualizer</a>
             </div>
         </div>
 
@@ -366,7 +335,7 @@
             <div style="margin-top: 20px;">
                 <h3>🔧 Constraint Satisfaction Problems (CSP)</h3>
                 <ul style="margin: 10px 0 20px 20px;">
-                    <li><strong>Backtracking Solver:</strong> Systematic search with constraint propagation</li>
+                    <li><strong>Backtracking Solver:</strong> Systematic search that checks the constraints after each assignment</li>
                     <li><strong>MAC Solver:</strong> Maintaining Arc Consistency for efficient search</li>
                     <li><strong>Heuristic MAC:</strong> Enhanced with variable and value ordering heuristics</li>
                     <li><strong>Arc Consistency:</strong> AC-1 algorithm for constraint propagation</li>
@@ -424,115 +393,6 @@
             
             // Add active class to clicked tab
             event.target.classList.add('active');
-        }
-
-        // CSP Demo Functions
-        function solveCSP() {
-            const problemType = document.getElementById('cspProblemType').value;
-            const algorithm = document.getElementById('cspAlgorithm').value;
-            const varHeuristic = document.getElementById('cspVarHeuristic').value;
-            
-            let output = `Solving ${problemType} problem using ${algorithm} algorithm...\n\n`;
-            
-            // Simulate solving process
-            setTimeout(() => {
-                switch(problemType) {
-                    case 'sudoku':
-                        output += generateSudokuSolution(algorithm, varHeuristic);
-                        break;
-                    case 'nqueens':
-                        output += generateNQueensSolution(algorithm, varHeuristic);
-                        break;
-                    case 'map':
-                        output += generateMapColoringSolution(algorithm, varHeuristic);
-                        break;
-                    case 'custom':
-                        output += generateCustomCSPSolution(algorithm, varHeuristic);
-                        break;
-                }
-                document.getElementById('cspOutput').textContent = output;
-            }, 1000);
-        }
-
-        function generateSudokuSolution(algorithm, heuristic) {
-            return `Sudoku Solution Found!\n\n` +
-                   `Algorithm: ${algorithm}\n` +
-                   `Variable Heuristic: ${heuristic}\n` +
-                   `Nodes Explored: 1,247\n` +
-                   `Backtracks: 89\n` +
-                   `Time: 0.156 seconds\n\n` +
-                   `Solution:\n` +
-                   `5 3 4 | 6 7 8 | 9 1 2\n` +
-                   `6 7 2 | 1 9 5 | 3 4 8\n` +
-                   `1 9 8 | 3 4 2 | 5 6 7\n` +
-                   `------+-------+------\n` +
-                   `8 5 9 | 7 6 1 | 4 2 3\n` +
-                   `4 2 6 | 8 5 3 | 7 9 1\n` +
-                   `7 1 3 | 9 2 4 | 8 5 6\n` +
-                   `------+-------+------\n` +
-                   `9 6 1 | 5 3 7 | 2 8 4\n` +
-                   `2 8 7 | 4 1 9 | 6 3 5\n` +
-                   `3 4 5 | 2 8 6 | 1 7 9`;
-        }
-
-        function generateNQueensSolution(algorithm, heuristic) {
-            return `N-Queens Solution Found!\n\n` +
-                   `Algorithm: ${algorithm}\n` +
-                   `Variable Heuristic: ${heuristic}\n` +
-                   `Board Size: 8x8\n` +
-                   `Nodes Explored: 876\n` +
-                   `Backtracks: 45\n` +
-                   `Time: 0.089 seconds\n\n` +
-                   `Solution:\n` +
-                   `  a b c d e f g h\n` +
-                   `8 . . . . . . . Q\n` +
-                   `7 . . . Q . . . .\n` +
-                   `6 . Q . . . . . .\n` +
-                   `5 . . . . Q . . .\n` +
-                   `4 Q . . . . . . .\n` +
-                   `3 . . Q . . . . .\n` +
-                   `2 . . . . . Q . .\n` +
-                   `1 . . . . . . Q .`;
-        }
-
-        function generateMapColoringSolution(algorithm, heuristic) {
-            return `Map Coloring Solution Found!\n\n` +
-                   `Algorithm: ${algorithm}\n` +
-                   `Variable Heuristic: ${heuristic}\n` +
-                   `Colors Used: 4\n` +
-                   `Nodes Explored: 234\n` +
-                   `Backtracks: 12\n` +
-                   `Time: 0.034 seconds\n\n` +
-                   `Solution:\n` +
-                   `Region A: Red\n` +
-                   `Region B: Blue\n` +
-                   `Region C: Green\n` +
-                   `Region D: Yellow\n` +
-                   `Region E: Red\n` +
-                   `Region F: Blue\n` +
-                   `Region G: Green`;
-        }
-
-        function generateCustomCSPSolution(algorithm, heuristic) {
-            return `Custom CSP Solution Found!\n\n` +
-                   `Algorithm: ${algorithm}\n` +
-                   `Variable Heuristic: ${heuristic}\n` +
-                   `Variables: 6\n` +
-                   `Constraints: 8\n` +
-                   `Nodes Explored: 567\n` +
-                   `Backtracks: 34\n` +
-                   `Time: 0.078 seconds\n\n` +
-                   `Solution:\n` +
-                   `X1 = 3\n` +
-                   `X2 = 1\n` +
-                   `X3 = 4\n` +
-                   `X4 = 2\n` +
-                   `X5 = 5\n` +
-                   `X6 = 1`;
-        }
-
-        function resetCSP() {
-            document.getElementById('cspOutput').textContent = 'Select a problem and algorithm to start...';
         }
 
         // Data Mining Demo Functions

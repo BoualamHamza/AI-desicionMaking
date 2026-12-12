@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N-Queens CSP visualizer</title>
+<meta name="claude:search" content="An interactive chessboard where constraint satisfaction solvers place n queens so that none attacks another, one step at a time. You pick the board size, pin or block squares, and compare backtracking with maintaining arc consistency (MAC) side by side while pruned squares, clashes and backtracks are drawn on the boards and bars compare assignments tried and constraint checks. Black-and-white boards with red accents, like an algorithm animation for the eight queens puzzle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,600;100,700;112,800&display=swap">
+<link rel="stylesheet" href="css/visualizer.css">
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap">
+    <p class="crumb" id="crumb"><a href="../index.html">AI algorithms showcase</a> / Constraint satisfaction</p>
+    <h1>N queens, one constraint at a time</h1>
+    <p class="lede">Place n queens so that no two share a row, a column or a diagonal. Each column is a variable and its queen's row is the value. Pin or block squares, then watch the solvers from <code>src/csp</code> place queens, prune rows and back up.</p>
+  </div>
+</header>
+
+<main class="band" style="padding-top:12px">
+  <div class="wrap">
+    <div class="bar">
+      <div class="grp">
+        <span class="lab">Board</span>
+        <div class="ctl">
+          <label class="vh" for="preset">Board</label>
+          <select id="preset"></select>
+          <label class="vh" for="size">Size</label>
+          <select id="size"></select>
+          <button id="clear" type="button">Clear</button>
+          <button id="undo" type="button" disabled>Undo</button>
+        </div>
+      </div>
+      <div class="grp">
+        <span class="lab">Draw</span>
+        <div class="seg" role="group" aria-label="Draw" id="tools">
+          <button type="button" data-tool="pin"><i class="dot q">♛</i>Pin queen</button>
+          <button type="button" data-tool="block"><i class="sw wall"></i>Block square</button>
+          <button type="button" data-tool="erase"><i class="sw ground"></i>Erase</button>
+        </div>
+      </div>
+      <div class="grp">
+        <span class="lab">Side by side</span>
+        <div class="seg" role="group" aria-label="Number of solvers side by side" id="count">
+          <button type="button" data-count="2">2</button>
+          <button type="button" data-count="4">4</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="player" id="player">
+      <div class="seg" role="group" aria-label="Playback">
+        <button type="button" id="first" aria-label="Back to the start" title="Back to the start (Home)">⏮</button>
+        <button type="button" id="back" aria-label="Step back" title="Step back (←)">◀</button>
+        <button type="button" id="play" title="Play or pause (Space)">Play</button>
+        <button type="button" id="fwd" aria-label="Step forward" title="Step forward (→)">▶</button>
+        <button type="button" id="last" aria-label="Jump to the end" title="Jump to the end (End)">⏭</button>
+      </div>
+      <label class="scrub">
+        <span class="vh">Step</span>
+        <input type="range" id="scrub" min="0" max="1" value="0">
+        <output id="stepout" for="scrub"></output>
+      </label>
+      <label class="speed">
+        <span class="sl">Speed</span>
+        <input type="range" id="speed" min="0" max="8" step="1" aria-label="Speed">
+        <output id="speedout" for="speed"></output>
+      </label>
+    </div>
+
+    <div class="panels" id="panels"></div>
+
+    <div class="guess" id="guess">
+      <p>Guess before you play: which solver will try the fewest assignments?</p>
+      <div class="seg" role="group" aria-label="Your guess" id="guessbtns"></div>
+      <p class="out" id="guessout"></p>
+    </div>
+  </div>
+</main>
+
+<section class="band results" aria-labelledby="finding">
+  <div class="wrap">
+    <h2 id="finding">Results</h2>
+    <div class="rows" id="rows"></div>
+  </div>
+</section>
+
+<section class="band notes" aria-labelledby="how">
+  <div class="wrap">
+    <h2 id="how">How each solver works</h2>
+    <p class="model">In the terms of the Java code, there is one variable per column, <code>Q1</code> to <code>Qn</code>, whose domain is the rows. Each pair of columns has a <code>DifferenceConstraint</code> (different rows) and a diagonal constraint, |Qi − Qj| ≠ j − i. A pinned or blocked square is a <code>UnaryConstraint</code> on its column.</p>
+    <div class="cols">
+      <article>
+        <h3>Backtracking</h3>
+        <p class="pick">Fills columns left to right and tries rows top to bottom.</p>
+        <p>After each queen, <code>isConsistent</code> checks every constraint whose columns are all filled. A clash means it tries the next row. When a column runs out of rows, it takes back the queen before it.</p>
+        <p>It finds a dead end only by walking into it, so it tries many assignments, but each one is cheap to check.</p>
+        <p><a href="https://github.com/BoualamHamza/AI-desicionMaking/blob/main/src/csp/BacktrackSolver.java" target="_blank" rel="noopener">BacktrackSolver.java</a></p>
+      </article>
+      <article>
+        <h3>MAC</h3>
+        <p class="pick">After each queen, maintains arc consistency.</p>
+        <p>It shrinks the new queen's column to its row, then runs AC-1. Any row of any column with no compatible row left in some other column is removed (grey ×). If a column is left with no rows, it abandons the branch before placing another queen.</p>
+        <p>It never places a queen that clashes, so it tries far fewer assignments, but each costs many constraint checks: compare the bars.</p>
+        <p><a href="https://github.com/BoualamHamza/AI-desicionMaking/blob/main/src/csp/ArcConsistency.java" target="_blank" rel="noopener">ArcConsistency.java</a></p>
+      </article>
+      <article>
+        <h3>MAC, smallest domain first</h3>
+        <p class="pick">The same pruning, but it fills the column with the fewest rows left.</p>
+        <p>This is <code>DomainSizeVariableHeuristic(false)</code>: fail first. A pinned column has one row, so it goes first, and a column about to run out is tried before it can waste effort elsewhere. Ties go to the leftmost column.</p>
+        <p>The numbers under each board are the rows left per column.</p>
+        <p><a href="https://github.com/BoualamHamza/AI-desicionMaking/blob/main/src/csp/HeuristicMACSolver.java" target="_blank" rel="noopener">HeuristicMACSolver.java</a></p>
+      </article>
+      <article>
+        <h3>MACSolver.java as written</h3>
+        <p class="pick">The Java MAC as it runs today.</p>
+        <p>Its arc consistency never reaches the domains the search uses, so nothing is pruned beyond blocked and pinned squares. It behaves like backtracking that pays for a full AC-1 pass before every choice.</p>
+        <p>After a failure, it puts the column back at the end of its list, so the column order shifts as it goes.</p>
+        <p><a href="https://github.com/BoualamHamza/AI-desicionMaking/blob/main/src/csp/MACSolver.java" target="_blank" rel="noopener">MACSolver.java</a></p>
+      </article>
+    </div>
+    <h3 class="sub">What <code>src/csp</code> does today</h3>
+    <ul class="bugs">
+      <li><code>ArcConsistency.ac1</code> revises <code>xi.getDomain()</code>, each variable's own domain, instead of <code>domains.get(xi)</code>. The search never sees the pruning, and the variables' domains change permanently: on 2 or 3 queens they are emptied.</li>
+      <li>Neither <code>MACSolver</code> nor <code>HeuristicMACSolver</code> shrinks the assigned column's domain to its row, so arc consistency always starts from full domains and has nothing to propagate.</li>
+      <li><code>RandomValueHeuristic.ordering</code> copies from its own empty list instead of the domain, so it returns no values. <code>HeuristicMACSolver</code> with it reports no solution, even for 8 queens.</li>
+    </ul>
+    <p class="model">The MAC and smallest-domain panels run those solvers with the first two points fixed and values tried in order. The last panel runs <code>MACSolver</code> exactly as written.</p>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p>The solvers run in your browser as JavaScript ports of <code>src/csp</code>. <code>npm test</code> runs the Java solvers on the same boards: Backtracking and <code>MACSolver</code> as written must find exactly the same solution as their ports.</p>
+    <p>Keys: Space plays or pauses, ← and → step, Home and End jump, Ctrl+Z undoes a board edit. Your board and settings are kept in this browser. Also see <a href="planning.html">planning on a grid</a>.</p>
+  </div>
+</footer>
+
+<div id="swatches" aria-hidden="true"></div>
+
+<script src="js/queens.js"></script>
+<script src="js/csp-solvers.js"></script>
+<script src="js/queens-app.js"></script>
+</body>
+</html>
