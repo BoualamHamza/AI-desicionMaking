@@ -27,7 +27,7 @@ public class HeuristicMACSolver extends AbstractSolver{
       for (Object v : this.hval.ordering(xi, ED.get(xi))) {
         N.put(xi, v);
         if (this.isConsistent(N)) {
-          Map<Variable, Object> R = this.mac(N, variables_non_instancier, ED);
+          Map<Variable, Object> R = this.mac(N, variables_non_instancier, narrowed(ED, xi, v));
           if (R != null) return R;
         }
       }
@@ -40,7 +40,7 @@ public class HeuristicMACSolver extends AbstractSolver{
   public Map<Variable, Object> solve(){
     Map<Variable, Set<Object>> ED = new HashMap<Variable, Set<Object>>();
     for(Variable x : this.getVariables()) {
-      ED.put(x, x.getDomain());
+      ED.put(x, new HashSet<Object>(x.getDomain()));
     }
     return mac(new HashMap<Variable, Object>() , new HashSet<Variable>(this.getVariables()), ED);
   }

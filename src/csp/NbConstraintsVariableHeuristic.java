@@ -21,7 +21,7 @@ public class NbConstraintsVariableHeuristic implements VariableHeuristic{
     int cmpt;
     Variable prefered = null;
 
-    double max_min_value = (bool ? Float.MIN_VALUE : Float.MAX_VALUE);
+    double max_min_value = (bool ? -1 : Double.MAX_VALUE);
     for (Variable x : variables) {
       cmpt = 0;
       for (Constraint c : this.constraints) {

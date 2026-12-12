@@ -47,10 +47,11 @@ public class MACSolver extends AbstractSolver{
 			
 			if(this.isConsistent(N)) 
 			{
-				Map<Variable, Object> R = MAC(N, V ,ED);
+				Map<Variable, Object> R = MAC(N, V, narrowed(ED, tmp, object));
 				if(R != null)	return R;
 			}
-		}V.add(tmp);
+		}
+		V.push(tmp);
 		return null;
 	}
 

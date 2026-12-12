@@ -123,19 +123,14 @@
       </article>
     </div>
     <h3 class="sub">Rules</h3>
-    <p class="model">For every frequent itemset Z of two or more items and every part X of it, the rule X → Z \ X holds in support(Z) baskets, with confidence support(Z) / support(X): how often baskets with X also hold the rest. This is what <code>BruteForceAssociationRuleMiner</code> sets out to do, using the frequencies Apriori found.</p>
-    <h3 class="sub">What <code>src/datamining</code> does today</h3>
-    <ul class="bugs">
-      <li><code>Apriori</code> works: on every test dataset it finds exactly the frequent itemsets, and the frequencies, that the JavaScript port does.</li>
-      <li><code>BruteForceAssociationRuleMiner.extract</code> looks for a premise's conclusion by scanning the candidate premises and keeping the last one that shares no item with it, in <code>HashSet</code> order, instead of taking the rest of the itemset. For itemsets of three or more items, some rules come out with a smaller conclusion, and the frequency of the larger itemset. On the grocery baskets at a minimum support of 3, it misses eggs → cheese, milk and milk → cheese, eggs, and returns eggs → cheese and milk → cheese twice each.</li>
-    </ul>
-    <p class="model">The rules above are generated as intended, not with that bug.</p>
+    <p class="model">For every frequent itemset Z of two or more items and every part X of it, the rule X → Z \ X holds in support(Z) baskets, with confidence support(Z) / support(X): how often baskets with X also hold the rest. This is what <code>BruteForceAssociationRuleMiner</code> does, using the frequencies Apriori found: <code>allCandidatePremises</code> lists the parts X, and the conclusion is the rest of the itemset.</p>
+    <p class="model"><a href="https://github.com/BoualamHamza/AI-desicionMaking/blob/main/src/datamining/BruteForceAssociationRuleMiner.java" target="_blank" rel="noopener">BruteForceAssociationRuleMiner.java</a></p>
   </div>
 </section>
 
 <footer class="band">
   <div class="wrap">
-    <p>The miners run in your browser. Apriori is a JavaScript port of <code>src/datamining/Apriori.java</code>, and <code>npm test</code> runs the Java code on the same baskets: the frequent itemsets and their frequencies must match exactly. The baskets are made-up examples.</p>
+    <p>The miners run in your browser. Apriori is a JavaScript port of <code>src/datamining/Apriori.java</code>, and <code>npm test</code> runs the Java code on the same baskets: the frequent itemsets, their frequencies and the association rules must match exactly. The baskets are made-up examples.</p>
     <p>Keys: Space plays or pauses, ← and → step, Home and End jump, Ctrl+Z undoes a basket edit. Your baskets and settings are kept in this browser. Also see <a href="planning.html">planning on a grid</a> and <a href="queens.html">N queens as a constraint satisfaction problem</a>.</p>
   </div>
 </footer>

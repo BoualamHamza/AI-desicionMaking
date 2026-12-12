@@ -92,6 +92,7 @@ button[aria-pressed=true] .sw.wall { border-color: var(--bg); }
 /* Panels */
 .panels { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 32px; padding-top: 24px; }
 @media (min-width: 760px) { .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .panels.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .phead { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
 .rule { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 44px; margin: 4px 0 8px; font-size: 14px; }
 .phead select { font-size: 18px; font-weight: 800; font-stretch: 112%; border-width: 2px; }
@@ -159,9 +160,7 @@ canvas.board { max-width: 560px; outline: 0; background: none; cursor: pointer; 
 /* Notes */
 .notes { background: var(--ink); color: var(--bg); }
 .notes a:hover { color: var(--open); }
-.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 32px; margin-top: 26px; }
-@media (min-width: 700px) { .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1100px) { .cols { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 28px 32px; margin-top: 26px; }
 .cols article { border-top: 3px solid var(--bg); padding-top: 12px; }
 .cols p { margin: 10px 0 0; font-size: 15px; }
 .cols .pick { font-weight: 600; }

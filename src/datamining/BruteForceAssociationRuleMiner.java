@@ -62,20 +62,9 @@ public class BruteForceAssociationRuleMiner extends AbstractAssociationRuleMiner
 
             for(Set<BooleanVariable> prem : allPrem)
             {
-                //recuperer la conclusion de la premisse/
-                Set<BooleanVariable> conc = new HashSet<>();
-                for(Set<BooleanVariable> iSet : allPrem)
-                {
-
-                    //Cherchons le complementaire de la premisse/
-                    boolean nonPrem = true;
-                    for(BooleanVariable b : prem)
-                    {
-                        nonPrem = nonPrem && !iSet.contains(b);
-                    }
-                    if (nonPrem)
-                        conc = iSet;
-                }
+                //la conclusion est le complementaire de la premisse dans l'itemset
+                Set<BooleanVariable> conc = new HashSet<>(item.getItems());
+                conc.removeAll(prem);
                 float conf = AbstractAssociationRuleMiner.confidence(prem, conc, itemsetFrequents);
                 if(conf >= confidenceMin)
                 {

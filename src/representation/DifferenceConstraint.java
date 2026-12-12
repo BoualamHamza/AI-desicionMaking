@@ -22,7 +22,7 @@ public class DifferenceConstraint implements Constraint{
 		if (map.get(vr1) == null) throw new IllegalArgumentException();
 		if (map.get(vr2) == null) throw new IllegalArgumentException();
 		
-		if ( map.get(vr1) != map.get(vr2)){
+		if (!map.get(vr1).equals(map.get(vr2))){
 			return true;
 		}
 		return false;

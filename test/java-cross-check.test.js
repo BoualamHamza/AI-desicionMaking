@@ -93,10 +93,14 @@ test('Java planners and their JavaScript ports agree', { skip }, () => {
 // their ports, so they must return exactly the same solution.
 // HeuristicMACSolver breaks ties between columns in HashSet order, so for it
 // only whether a solution exists is compared (and that its answer is valid).
+// ArcConsistency.ac1 is checked on its own against a direct computation of
+// arc consistency, with column 1 fixed to each row in turn.
 test('Java CSP solvers and their JavaScript ports agree', { skip }, () => {
   const java = {};
-  for (const [board, solver, ...rows] of runJava('QueensCrossCheck', boards.map(f => 'board ' + f.name + '\n' + Q.stringify(f.board) + '\n').join('\n'))) {
-    java[board + ' ' + solver] = rows[0] === 'none' ? null : rows.map(Number);
+  const ac1 = {};
+  for (const [board, solver, ...rest] of runJava('QueensCrossCheck', boards.map(f => 'board ' + f.name + '\n' + Q.stringify(f.board) + '\n').join('\n'))) {
+    if (solver === 'ac1') ac1[board + ' ' + rest[0]] = { ok: rest[1] === 'ok', domains: rest[2].split('|').map(d => (d === '-' ? [] : d.split(',').map(Number))) };
+    else java[board + ' ' + solver] = rest[0] === 'none' ? null : rest.map(Number);
   }
   for (const { name, board } of boards) {
     const js = solver => S.solve(solver, Q.toCsp(board)).result.solution;
@@ -105,19 +109,61 @@ test('Java CSP solvers and their JavaScript ports agree', { skip }, () => {
       assert.ok(key in java, 'Java ran ' + solver + ' on ' + name);
       return java[key];
     };
-    assert.deepEqual(js('backtrack'), get('backtrack'), name + ': BacktrackSolver');
-    assert.deepEqual(js('macAsWritten'), get('macAsWritten'), name + ': MACSolver as written');
-    const heuristic = get('heuristicMac');
-    assert.equal(heuristic !== null, js('macMrv') !== null, name + ': HeuristicMACSolver finds a solution exactly when the port does');
-    if (heuristic) assert.ok(Q.isSolution(board, heuristic), name + ': HeuristicMACSolver returns a valid solution');
+    assert.deepEqual(get('backtrack'), js('backtrack'), name + ': BacktrackSolver');
+    assert.deepEqual(get('mac'), js('mac'), name + ': MACSolver');
+    const exists = js('backtrack') !== null;
+    for (const solver of ['heuristicMac', 'heuristicRandom']) {
+      const s = get(solver);
+      assert.equal(s !== null, exists, name + ': HeuristicMACSolver (' + solver + ') finds a solution exactly when one exists');
+      if (s) assert.ok(Q.isSolution(board, s), name + ': HeuristicMACSolver (' + solver + ') returns a valid solution');
+    }
+    for (let r = 0; r < board.n; r++) {
+      const got = ac1[name + ' ' + r];
+      assert.ok(got, 'Java ran ac1 on ' + name + ' with Q1 = row ' + (r + 1));
+      const want = arcConsistent(board, r);
+      assert.equal(got.ok, want.ok, name + ', Q1 = row ' + (r + 1) + ': ac1 result');
+      if (want.ok) assert.deepEqual(got.domains, want.domains, name + ', Q1 = row ' + (r + 1) + ': domains after ac1');
+    }
   }
 });
 
+// Arc consistency computed directly: unary constraints first, then remove
+// any row with no compatible row in some other column, until nothing changes.
+function arcConsistent(board, row) {
+  const n = board.n;
+  const D = Array.from({ length: n }, (_, c) => Array.from({ length: n }, (_, r) => r)
+    .filter(r => (board.pins[c] < 0 || board.pins[c] === r) && !board.blocked[r * n + c] && (c > 0 || r === row)));
+  const fits = (i, v, j, w) => v !== w && Math.abs(v - w) !== Math.abs(i - j);
+  for (let change = true; change;) {
+    change = false;
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        if (i === j) continue;
+        const kept = D[i].filter(v => D[j].some(w => fits(i, v, j, w)));
+        if (kept.length < D[i].length) {
+          D[i] = kept;
+          change = true;
+        }
+      }
+    }
+  }
+  return { ok: D.every(d => d.length > 0), domains: D };
+}
+
+test('Java edge cases', { skip }, () => {
+  const out = Object.fromEntries(runJava('EdgeCaseCheck', '').map(([check, ...rest]) => [check, rest.join(' ')]));
+  assert.equal(out['difference-of-equal-values'], 'false', 'DifferenceConstraint compares values, not objects');
+  assert.equal(out['backtrack-equal-values'], 'null', 'so x != y over {1000} has no solution');
+  assert.equal(out['most-constraints-picks'], 'free', 'NbConstraintsVariableHeuristic(true) picks a variable with no constraints');
+  assert.equal(out['fewest-constraints-picks'], 'free');
+  assert.equal(out['largest-domain-picks'], 'free');
+  assert.equal(out['heuristic-mac-unconstrained'], 'free=1', 'HeuristicMACSolver solves a problem with an unconstrained variable');
+  assert.equal(out['domains-after-solve'], '3,3', "HeuristicMACSolver leaves the variables' own domains alone");
+});
+
 // Apriori must find exactly the same frequent itemsets and frequencies as its
-// port. For rules, only those over two items are compared:
-// BruteForceAssociationRuleMiner picks a smaller conclusion for some rules
-// from itemsets of three or more items (see README), and can list a
-// two-item rule a second time with the larger itemset's frequency.
+// port, and BruteForceAssociationRuleMiner exactly the same rules as
+// Miners.rules, each once.
 test('Java data mining and the JavaScript port agree', { skip }, () => {
   const input = datasets.map(f => 'dataset ' + f.name + ' ' + f.mins.join(',') + '\n' + Bk.stringify(f.data) + '\n').join('\n');
   const java = new Map();
@@ -141,14 +187,13 @@ test('Java data mining and the JavaScript port agree', { skip }, () => {
         assert.ok(Math.abs(s.frequency - frequent.get(mask) / n) < 1e-6, label + ': frequency of ' + s.items);
       }
 
-      const pairs = Mn.rules(frequent, 0).filter(r => Mn.bits(r.premise | r.conclusion) === 2);
-      const javaPairs = j.rules.filter(r => r.premise.split('+').length + r.conclusion.split('+').length === 2);
-      const ids = list => [...new Set(list.map(r => r.premise + ' -> ' + r.conclusion))].sort();
-      assert.deepEqual(ids(javaPairs), ids(pairs.map(r => ({ premise: key(r.premise), conclusion: key(r.conclusion) }))), label + ': two-item rules');
-      for (const r of pairs) {
-        const same = javaPairs.filter(x => x.premise === key(r.premise) && x.conclusion === key(r.conclusion));
-        for (const x of same) assert.ok(Math.abs(x.confidence - r.confidence) < 1e-6, label + ': confidence of ' + x.premise + ' -> ' + x.conclusion);
-        assert.ok(same.some(x => Math.abs(x.frequency - r.support / n) < 1e-6), label + ': frequency of ' + key(r.premise) + ' -> ' + key(r.conclusion));
+      const jsRules = Mn.rules(frequent, 0).map(r => key(r.premise) + ' -> ' + key(r.conclusion) + ' ' + r.support).sort();
+      const javaRules = j.rules.map(r => r.premise + ' -> ' + r.conclusion + ' ' + Math.round(r.frequency * n)).sort();
+      assert.deepEqual(javaRules, jsRules, label + ': rules');
+      for (const r of Mn.rules(frequent, 0)) {
+        const x = j.rules.find(y => y.premise === key(r.premise) && y.conclusion === key(r.conclusion));
+        assert.ok(Math.abs(x.confidence - r.confidence) < 1e-6, label + ': confidence of ' + x.premise + ' -> ' + x.conclusion);
+        assert.ok(Math.abs(x.frequency - r.support / n) < 1e-6, label + ': frequency of ' + x.premise + ' -> ' + x.conclusion);
       }
     }
   }
