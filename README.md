@@ -88,9 +88,11 @@ Association rule mining implementation:
 2. **Explore the three main sections:**
 
    #### 🔧 Constraint Satisfaction
-   - Solve Sudoku puzzles, N-Queens problems, and map coloring
-   - Compare different algorithms (Backtracking, MAC, Heuristic MAC)
-   - Experiment with variable ordering heuristics
+   - Opens the N-Queens visualizer (`visualizers/queens.html`)
+   - Pick a board size (4 to 10) or a preset, and pin or block squares (unary constraints)
+   - Run Backtracking, MAC, MAC with smallest-domain-first, and `MACSolver` as written side by side, and step, play or scrub through each search
+   - See pruned rows, clashes and backtracks on the board, and compare assignments tried with constraint checks
+   - The solvers are JavaScript ports of `src/csp`, checked against the Java code by `npm test`
 
    #### 🗺️ Automated Planning
    - Opens the planning visualizer (`visualizers/planning.html`)
@@ -131,18 +133,20 @@ Association rule mining implementation:
 
 **Backtracking Solver:**
 - Systematic depth-first search
-- Constraint propagation at each step
+- Checks the constraints after each assignment (no propagation)
 - Chronological backtracking
 
 **MAC Solver (Maintaining Arc Consistency):**
-- Enforces arc consistency during search
-- Reduces search space significantly
-- More efficient than basic backtracking
+- Meant to enforce arc consistency after each assignment, so dead branches are cut before they are explored
+- Tries far fewer assignments than backtracking, at the cost of more constraint checks
 
 **Heuristic MAC:**
-- Combines MAC with intelligent variable ordering
-- Domain size and constraint count heuristics
-- Random value ordering for diversity
+- Combines MAC with variable ordering (domain size or number of constraints) and a value ordering
+
+**Known issues in `src/csp`** (the N-Queens visualizer shows their effect):
+- `ArcConsistency.ac1` revises each variable's own `getDomain()` instead of the domains it is given, so in `MACSolver` the search never sees the pruning, and the variables' domains are changed permanently.
+- `MACSolver` and `HeuristicMACSolver` don't narrow the assigned variable's domain to its value, so arc consistency has nothing to propagate. In practice `MACSolver` searches like backtracking.
+- `RandomValueHeuristic.ordering` iterates over its own empty list instead of the domain, so it returns no values and `HeuristicMACSolver` with it finds no solution.
 
 ### Automated Planning
 
@@ -186,14 +190,15 @@ Association rule mining implementation:
 java -cp bin representation.Main
 ```
 
-The planning visualizer has its own tests (Node.js 18 or later; the cross-check also needs a JDK):
+The visualizers have their own tests (Node.js 18 or later; the cross-check also needs a JDK):
 
 ```bash
 npm test
 ```
 
 - `test/planners.test.js` checks the JavaScript planners on preset, maze and random maps: every plan is legal, BFS finds the fewest steps, and Dijkstra and A* (with an admissible heuristic) find the cheapest plan.
-- `test/java-cross-check.test.js` compiles `src/`, runs the Java planners on the same maps through `test/java/GridCrossCheck.java`, and checks that both sides agree on whether a plan exists and on its length or cost. It is skipped when `javac` is not installed.
+- `test/csp-solvers.test.js` checks the JavaScript CSP solvers on N-Queens boards against a brute-force reference: each finds a solution exactly when one exists, backtracking returns the first one in row order, and MAC never tries a clashing queen.
+- `test/java-cross-check.test.js` compiles `src/` and runs the Java code on the same problems through `test/java/GridCrossCheck.java` and `test/java/QueensCrossCheck.java`. Planners must agree on whether a plan exists and on its length or cost; `BacktrackSolver` and `MACSolver` must return exactly the same solution as their ports. It is skipped when `javac` is not installed.
 
 ## 📈 Performance Characteristics
 
@@ -217,7 +222,7 @@ npm test
 ### Adding New CSP Solvers
 1. Extend `AbstractSolver`
 2. Implement the `solve()` method
-3. Add appropriate tests
+3. To show it in the visualizer, port it to `visualizers/js/csp-solvers.js` as a generator that yields a frame per step, and add it to `test/java/QueensCrossCheck.java` so `npm test` compares the two
 
 ### Adding New Planning Algorithms
 1. Implement the `Planner` interface
