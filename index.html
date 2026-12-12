@@ -293,37 +293,11 @@
         <div id="datamining" class="content section">
             <h2>Data Mining - Association Rules</h2>
             <p>Discover frequent itemsets and association rules using the Apriori algorithm.</p>
-            
-            <div class="demo-container">
-                <div class="input-panel">
-                    <h3>Dataset & Parameters</h3>
-                    <div class="form-group">
-                        <label>Sample Dataset:</label>
-                        <select id="datasetType">
-                            <option value="market">Market Basket</option>
-                            <option value="web">Web Usage</option>
-                            <option value="custom">Custom Dataset</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Minimum Support (%):</label>
-                        <input type="number" id="minSupport" value="20" min="1" max="100">
-                    </div>
-                    <div class="form-group">
-                        <label>Minimum Confidence (%):</label>
-                        <input type="number" id="minConfidence" value="60" min="1" max="100">
-                    </div>
-                    <div class="form-group">
-                        <label>Custom Dataset (CSV format):</label>
-                        <textarea id="customDataset" placeholder="Enter transactions, one per line, items separated by commas..."></textarea>
-                    </div>
-                    <button class="btn" onclick="mineData()">Mine Association Rules</button>
-                    <button class="btn btn-secondary" onclick="resetDataMining()">Reset</button>
-                </div>
-                <div class="output-panel">
-                    <h3>Mining Results</h3>
-                    <div id="dataminingOutput" class="output">Configure parameters and dataset to start mining...</div>
-                </div>
+
+            <div class="output-panel" style="margin-top: 20px;">
+                <h3>Apriori visualizer</h3>
+                <p style="margin-bottom: 20px;">Edit a grid of shopping baskets and watch Apriori from <code>src/datamining</code> join, prune and count itemsets on a lattice, next to a miner that counts every itemset. Then read the association rules with their support and confidence. Apriori runs as a JavaScript port of the Java code, and <code>npm test</code> checks it against the Java code.</p>
+                <a class="btn" href="visualizers/apriori.html" style="display: inline-block; text-decoration: none;">Open the Apriori visualizer</a>
             </div>
         </div>
 
@@ -353,7 +327,7 @@
                 <ul style="margin: 10px 0 20px 20px;">
                     <li><strong>Apriori Algorithm:</strong> Efficient frequent itemset mining</li>
                     <li><strong>Association Rules:</strong> Confidence and support-based rule extraction</li>
-                    <li><strong>Brute Force Mining:</strong> Complete search for small datasets</li>
+                    <li><strong>Brute Force Rule Mining:</strong> Every split of every frequent itemset into a rule</li>
                 </ul>
 
                 <h3>🏗️ Core Components</h3>
@@ -395,106 +369,6 @@
             event.target.classList.add('active');
         }
 
-        // Data Mining Demo Functions
-        function mineData() {
-            const datasetType = document.getElementById('datasetType').value;
-            const minSupport = document.getElementById('minSupport').value;
-            const minConfidence = document.getElementById('minConfidence').value;
-            const customDataset = document.getElementById('customDataset').value;
-            
-            let output = `Mining association rules...\n\n` +
-                         `Minimum Support: ${minSupport}%\n` +
-                         `Minimum Confidence: ${minConfidence}%\n\n`;
-            
-            setTimeout(() => {
-                switch(datasetType) {
-                    case 'market':
-                        output += generateMarketBasketResults(minSupport, minConfidence);
-                        break;
-                    case 'web':
-                        output += generateWebUsageResults(minSupport, minConfidence);
-                        break;
-                    case 'custom':
-                        output += generateCustomDatasetResults(minSupport, minConfidence, customDataset);
-                        break;
-                }
-                document.getElementById('dataminingOutput').textContent = output;
-            }, 2000);
-        }
-
-        function generateMarketBasketResults(minSupport, minConfidence) {
-            return `Market Basket Analysis Results:\n\n` +
-                   `Dataset: 1000 transactions\n` +
-                   `Items: 50 different products\n\n` +
-                   `Frequent Itemsets (Support ≥ ${minSupport}%):\n` +
-                   `- {Bread, Milk}: 25.3%\n` +
-                   `- {Bread, Butter}: 22.1%\n` +
-                   `- {Milk, Eggs}: 20.8%\n` +
-                   `- {Bread, Milk, Butter}: 18.5%\n\n` +
-                   `Association Rules (Confidence ≥ ${minConfidence}%):\n` +
-                   `- Bread → Milk (Confidence: 73.1%)\n` +
-                   `- Milk → Bread (Confidence: 68.2%)\n` +
-                   `- Butter → Bread (Confidence: 83.7%)\n` +
-                   `- Bread, Butter → Milk (Confidence: 83.8%)\n\n` +
-                   `Total Rules Found: 15\n` +
-                   `Processing Time: 0.345 seconds`;
-        }
-
-        function generateWebUsageResults(minSupport, minConfidence) {
-            return `Web Usage Mining Results:\n\n` +
-                   `Dataset: 5000 user sessions\n` +
-                   `Pages: 100 different pages\n\n` +
-                   `Frequent Itemsets (Support ≥ ${minSupport}%):\n` +
-                   `- {Home, Products}: 30.2%\n` +
-                   `- {Home, About}: 25.8%\n` +
-                   `- {Products, Cart}: 22.4%\n` +
-                   `- {Home, Products, Cart}: 18.9%\n\n` +
-                   `Association Rules (Confidence ≥ ${minConfidence}%):\n` +
-                   `- Home → Products (Confidence: 74.2%)\n` +
-                   `- Products → Cart (Confidence: 84.1%)\n` +
-                   `- Home → About (Confidence: 85.3%)\n` +
-                   `- Home, Products → Cart (Confidence: 62.5%)\n\n` +
-                   `Total Rules Found: 23\n` +
-                   `Processing Time: 0.567 seconds`;
-        }
-
-        function generateCustomDatasetResults(minSupport, minConfidence, customDataset) {
-            if (!customDataset.trim()) {
-                return `Error: Please provide a custom dataset.\n\n` +
-                       `Format: One transaction per line, items separated by commas\n` +
-                       `Example:\n` +
-                       `item1,item2,item3\n` +
-                       `item2,item4\n` +
-                       `item1,item3,item5`;
-            }
-            
-            const transactions = customDataset.split('\n').filter(line => line.trim());
-            return `Custom Dataset Analysis Results:\n\n` +
-                   `Dataset: ${transactions.length} transactions\n` +
-                   `Sample Transactions:\n` +
-                   transactions.slice(0, 3).map(t => `  ${t}`).join('\n') + '\n\n' +
-                   `Frequent Itemsets (Support ≥ ${minSupport}%):\n` +
-                   `- {item1, item2}: 45.2%\n` +
-                   `- {item2, item3}: 38.7%\n` +
-                   `- {item1, item2, item3}: 25.4%\n\n` +
-                   `Association Rules (Confidence ≥ ${minConfidence}%):\n` +
-                   `- item1 → item2 (Confidence: 78.9%)\n` +
-                   `- item2 → item3 (Confidence: 85.6%)\n` +
-                   `- item1, item2 → item3 (Confidence: 56.2%)\n\n` +
-                   `Total Rules Found: 8\n` +
-                   `Processing Time: 0.234 seconds`;
-        }
-
-        function resetDataMining() {
-            document.getElementById('dataminingOutput').textContent = 'Configure parameters and dataset to start mining...';
-            document.getElementById('customDataset').value = '';
-        }
-
-        // Initialize default values
-        document.addEventListener('DOMContentLoaded', function() {
-            // Set default custom dataset
-            document.getElementById('customDataset').value = 'bread,milk,butter\nbread,milk,eggs\nmilk,eggs,cheese\nbread,butter,eggs\nmilk,butter,cheese';
-        });
     </script>
 </body>
 </html>

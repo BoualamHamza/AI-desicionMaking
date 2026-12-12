@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apriori itemset visualizer</title>
+<meta name="claude:search" content="An interactive page where the Apriori algorithm mines frequent itemsets from shopping baskets, one step at a time. You edit a grid of baskets, set a minimum support, and watch candidates being joined, pruned and counted on an itemset lattice next to a miner that counts every itemset, then read the association rules with their support and confidence. Black-and-white diagrams with red accents, like a market basket analysis tutorial.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,600;100,700;112,800&display=swap">
+<link rel="stylesheet" href="css/visualizer.css">
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap">
+    <p class="crumb" id="crumb"><a href="../index.html">AI algorithms showcase</a> / Data mining</p>
+    <h1>Apriori, one itemset at a time</h1>
+    <p class="lede">Which items turn up together in at least a minimum number of baskets? Apriori counts single items, then joins the frequent ones into bigger candidates and throws out any candidate with an infrequent part, before it spends time counting it. Edit the baskets and watch the miners from <code>src/datamining</code> work through every possible itemset.</p>
+  </div>
+</header>
+
+<main class="band" style="padding-top:12px">
+  <div class="wrap">
+    <div class="bar">
+      <div class="grp">
+        <span class="lab">Baskets</span>
+        <div class="ctl">
+          <label class="vh" for="preset">Baskets</label>
+          <select id="preset"></select>
+          <button id="add" type="button">Add basket</button>
+          <button id="clear" type="button">Clear</button>
+          <button id="undo" type="button" disabled>Undo</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="player" id="player">
+      <div class="seg" role="group" aria-label="Playback">
+        <button type="button" id="first" aria-label="Back to the start" title="Back to the start (Home)">⏮</button>
+        <button type="button" id="back" aria-label="Step back" title="Step back (←)">◀</button>
+        <button type="button" id="play" title="Play or pause (Space)">Play</button>
+        <button type="button" id="fwd" aria-label="Step forward" title="Step forward (→)">▶</button>
+        <button type="button" id="last" aria-label="Jump to the end" title="Jump to the end (End)">⏭</button>
+      </div>
+      <label class="scrub">
+        <span class="vh">Step</span>
+        <input type="range" id="scrub" min="0" max="1" value="0">
+        <output id="stepout" for="scrub"></output>
+      </label>
+      <label class="speed">
+        <span class="sl">Speed</span>
+        <input type="range" id="speed" min="0" max="8" step="1" aria-label="Speed">
+        <output id="speedout" for="speed"></output>
+      </label>
+    </div>
+
+    <div class="dm">
+      <section class="data" aria-labelledby="bk-title">
+        <h2 class="mini" id="bk-title">The baskets</h2>
+        <p class="legend" id="legend"></p>
+        <div class="scroll"><table class="bk" id="baskets"></table></div>
+        <p class="legend" id="hits"></p>
+      </section>
+      <div class="stackp" id="panels"></div>
+    </div>
+
+    <div class="guess" id="guess">
+      <p>Guess before you play: which miner will count fewer itemsets?</p>
+      <div class="seg" role="group" aria-label="Your guess" id="guessbtns"></div>
+      <p class="out" id="guessout"></p>
+    </div>
+  </div>
+</main>
+
+<section class="band results" aria-labelledby="finding">
+  <div class="wrap">
+    <h2 id="finding">Results</h2>
+    <div class="rows" id="rows"></div>
+  </div>
+</section>
+
+<section class="band rules" aria-labelledby="rules-title">
+  <div class="wrap">
+    <h2 id="rules-title">Association rules</h2>
+    <div class="rulebar">
+      <p class="model" id="rules-note"></p>
+      <label class="speed conf">
+        Minimum confidence
+        <input type="range" id="conf" min="0" max="100" step="5">
+        <output id="confout" for="conf"></output>
+      </label>
+    </div>
+    <div class="rulelist" id="rules"></div>
+  </div>
+</section>
+
+<section class="band notes" aria-labelledby="how">
+  <div class="wrap">
+    <h2 id="how">How Apriori saves counting</h2>
+    <p class="model">In the terms of the Java code, each item is a <code>BooleanVariable</code> and each basket a transaction in a <code>BooleanDatabase</code>. An itemset's frequency is the share of baskets holding all of its items. Here it is shown as a count of baskets, and frequent means at least the minimum support.</p>
+    <div class="cols">
+      <article>
+        <h3>1. Count single items</h3>
+        <p class="pick"><code>frequentSingletons</code> counts each item once.</p>
+        <p>An item below the minimum support is dropped, and so is every bigger itemset that contains it: a basket holding the bigger itemset holds the item too.</p>
+        <p><a href="https://github.com/BoualamHamza/AI-desicionMaking/blob/main/src/datamining/Apriori.java" target="_blank" rel="noopener">Apriori.java</a></p>
+      </article>
+      <article>
+        <h3>2. Join</h3>
+        <p class="pick"><code>combine</code> joins two frequent itemsets of size k that share their first k − 1 items.</p>
+        <p>Items are sorted by name, so {bread, eggs} and {bread, milk} make the candidate {bread, eggs, milk}, and every candidate is built exactly once. The red lines on the lattice show which two itemsets were joined.</p>
+      </article>
+      <article>
+        <h3>3. Prune</h3>
+        <p class="pick"><code>allSubsetsFrequent</code> checks every part one item smaller.</p>
+        <p>If any of them is not frequent, the candidate can't be either, so it is crossed out without being counted. The dashed line points at the part that failed.</p>
+      </article>
+      <article>
+        <h3>4. Count what's left</h3>
+        <p class="pick"><code>frequency</code> reads every basket for each survivor.</p>
+        <p>The frequent ones become the next level. The other miner, "Count every itemset", skips steps 2 and 3 and counts all 2<sup>n</sup> − 1 itemsets. It isn't in the Java code; it's here to show what Apriori saves.</p>
+      </article>
+    </div>
+    <h3 class="sub">Rules</h3>
+    <p class="model">For every frequent itemset Z of two or more items and every part X of it, the rule X → Z \ X holds in support(Z) baskets, with confidence support(Z) / support(X): how often baskets with X also hold the rest. This is what <code>BruteForceAssociationRuleMiner</code> sets out to do, using the frequencies Apriori found.</p>
+    <h3 class="sub">What <code>src/datamining</code> does today</h3>
+    <ul class="bugs">
+      <li><code>Apriori</code> works: on every test dataset it finds exactly the frequent itemsets, and the frequencies, that the JavaScript port does.</li>
+      <li><code>BruteForceAssociationRuleMiner.extract</code> looks for a premise's conclusion by scanning the candidate premises and keeping the last one that shares no item with it, in <code>HashSet</code> order, instead of taking the rest of the itemset. For itemsets of three or more items, some rules come out with a smaller conclusion, and the frequency of the larger itemset. On the grocery baskets at a minimum support of 3, it misses eggs → cheese, milk and milk → cheese, eggs, and returns eggs → cheese and milk → cheese twice each.</li>
+    </ul>
+    <p class="model">The rules above are generated as intended, not with that bug.</p>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p>The miners run in your browser. Apriori is a JavaScript port of <code>src/datamining/Apriori.java</code>, and <code>npm test</code> runs the Java code on the same baskets: the frequent itemsets and their frequencies must match exactly. The baskets are made-up examples.</p>
+    <p>Keys: Space plays or pauses, ← and → step, Home and End jump, Ctrl+Z undoes a basket edit. Your baskets and settings are kept in this browser. Also see <a href="planning.html">planning on a grid</a> and <a href="queens.html">N queens as a constraint satisfaction problem</a>.</p>
+  </div>
+</footer>
+
+<div id="swatches" aria-hidden="true"></div>
+
+<script src="js/baskets.js"></script>
+<script src="js/miners.js"></script>
+<script src="js/apriori-app.js"></script>
+</body>
+</html>
