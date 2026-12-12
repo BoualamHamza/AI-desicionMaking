@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planning grid visualizer</title>
+<meta name="claude:search" content="An interactive grid where breadth-first search, depth-first search, Dijkstra and A* planners look for a route from S to G, one step at a time. You draw walls and mud, pick planners to compare side by side, and play or scrub through each search while counters and bars compare states expanded and plan cost. A black-and-white grid with red routes, like a classic pathfinding visualizer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,600;100,700;112,800&display=swap">
+<link rel="stylesheet" href="css/visualizer.css">
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap">
+    <p class="crumb" id="crumb"><a href="../index.html">AI algorithms showcase</a> / Planning</p>
+    <h1>Planning on a grid</h1>
+    <p class="lede">Each square is a state. Moving to a neighbouring square is an action that costs 1, or 5 when the square is mud. Draw walls and mud, then watch the planners from <code>src/planning</code> search for a route from S to G, one step at a time.</p>
+  </div>
+</header>
+
+<main class="band" style="padding-top:12px">
+  <div class="wrap">
+    <div class="bar">
+      <div class="grp">
+        <span class="lab">Map</span>
+        <div class="ctl">
+          <label class="vh" for="preset">Map</label>
+          <select id="preset"></select>
+          <button id="maze" type="button">New maze</button>
+          <button id="clear" type="button">Clear</button>
+          <button id="undo" type="button" disabled>Undo</button>
+        </div>
+      </div>
+      <div class="grp">
+        <span class="lab">Draw</span>
+        <div class="seg" role="group" aria-label="Draw" id="tools">
+          <button type="button" data-tool="wall"><i class="sw wall"></i>Wall</button>
+          <button type="button" data-tool="mud"><i class="sw mud"></i>Mud <small>cost 5</small></button>
+          <button type="button" data-tool="erase"><i class="sw ground"></i>Erase</button>
+          <button type="button" data-tool="start"><i class="dot s">S</i>Start</button>
+          <button type="button" data-tool="goal"><i class="dot g">G</i>Goal</button>
+        </div>
+      </div>
+      <div class="grp">
+        <span class="lab">Side by side</span>
+        <div class="seg" role="group" aria-label="Number of planners side by side" id="count">
+          <button type="button" data-count="2">2</button>
+          <button type="button" data-count="4">4</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="player" id="player">
+      <div class="seg" role="group" aria-label="Playback">
+        <button type="button" id="first" aria-label="Back to the start" title="Back to the start (Home)">⏮</button>
+        <button type="button" id="back" aria-label="Step back" title="Step back (←)">◀</button>
+        <button type="button" id="play" title="Play or pause (Space)">Play</button>
+        <button type="button" id="fwd" aria-label="Step forward" title="Step forward (→)">▶</button>
+        <button type="button" id="last" aria-label="Jump to the end" title="Jump to the end (End)">⏭</button>
+      </div>
+      <label class="scrub">
+        <span class="vh">Step</span>
+        <input type="range" id="scrub" min="0" max="1" value="0">
+        <output id="stepout" for="scrub"></output>
+      </label>
+      <label class="speed">
+        <span class="sl">Speed</span>
+        <input type="range" id="speed" min="0" max="8" step="1" aria-label="Speed">
+        <output id="speedout" for="speed"></output>
+      </label>
+    </div>
+
+    <div class="panels" id="panels"></div>
+
+    <div class="guess" id="guess">
+      <p>Guess before you play: which planner will expand the fewest states?</p>
+      <div class="seg" role="group" aria-label="Your guess" id="guessbtns"></div>
+      <p class="out" id="guessout"></p>
+    </div>
+  </div>
+</main>
+
+<section class="band results" aria-labelledby="finding">
+  <div class="wrap">
+    <h2 id="finding">Results</h2>
+    <div class="rows" id="rows"></div>
+  </div>
+</section>
+
+<section class="band notes" aria-labelledby="how">
+  <div class="wrap">
+    <h2 id="how">How each planner picks the next state</h2>
+    <p class="model">In the terms of the Java code, the grid is one variable <code>pos</code> whose value is a square. Each move is a <code>BasicAction</code> with precondition <code>pos = a</code>, effect <code>pos = b</code> and cost 1 (5 into mud). The goal is <code>BasicGoal(pos = G)</code>.</p>
+    <div class="cols">
+      <article>
+        <h3>Breadth-first search</h3>
+        <p class="pick">Takes the oldest state in a FIFO queue.</p>
+        <p>The search spreads out in rings, one step further each time. It finds the plan with the fewest actions, but it ignores cost, so it walks straight through mud.</p>
+        <p><code>BFSPlanner</code> checks for the goal when it generates a state, not when it takes one from the queue, so it stops one ring early.</p>
+        <p><a href="https://github.com/BoualamHamza/AI-desicionMaking/blob/main/src/planning/BFSPlanner.java" target="_blank" rel="noopener">BFSPlanner.java</a></p>
+      </article>
+      <article>
+        <h3>Depth-first search</h3>
+        <p class="pick">Follows the first open move from the newest state, and backs up only at dead ends.</p>
+        <p>The pink trail is its stack: the route it's trying right now. It can be quick, but it promises neither the fewest steps nor the lowest cost.</p>
+        <p>Here moves are tried up, right, down, left. <code>DFSPlanner</code> gets its order from a <code>HashSet</code>, so in Java the order, and the plan, can change between runs.</p>
+        <p><a href="https://github.com/BoualamHamza/AI-desicionMaking/blob/main/src/planning/DFSPlanner.java" target="_blank" rel="noopener">DFSPlanner.java</a></p>
+      </article>
+      <article>
+        <h3>Dijkstra</h3>
+        <p class="pick">Takes the state with the lowest cost so far, g.</p>
+        <p>It always finds the cheapest plan, because it settles states in order of cost.</p>
+        <p><code>DijkstraPlanner</code> doesn't stop at the goal. It settles every reachable state, then picks the cheapest goal. The panel notes the step where the goal was first settled, which is where a textbook version stops.</p>
+        <p><a href="https://github.com/BoualamHamza/AI-desicionMaking/blob/main/src/planning/DijkstraPlanner.java" target="_blank" rel="noopener">DijkstraPlanner.java</a></p>
+      </article>
+      <article>
+        <h3>A*</h3>
+        <p class="pick">Takes the state with the lowest f = g + h, where h estimates the cost still to go.</p>
+        <p>Here h = w × Manhattan distance to G. Every move costs at least 1, so with w ≤ 1 h never overestimates and the plan is the cheapest. With w = 0 it searches in Dijkstra's order. With w &gt; 1 it expands fewer states, but the plan can cost more: try w = 5 on the mud pond.</p>
+        <p><code>AStarPlanner</code> keeps no closed set, so a state goes back on the open list if a cheaper route to it turns up. It adds a second copy instead of updating the first, so a state can be expanded twice; the panel counts those as repeats.</p>
+        <p><a href="https://github.com/BoualamHamza/AI-desicionMaking/blob/main/src/planning/AStarPlanner.java" target="_blank" rel="noopener">AStarPlanner.java</a></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p>The planners run in your browser as JavaScript ports of <code>src/planning</code>: same data structures, same goal tests, same tie-breaking. <code>npm test</code> runs the Java planners on the same maps and checks that both agree on whether a plan exists and on its length or cost.</p>
+    <p>Keys: Space plays or pauses, ← and → step, Home and End jump, Ctrl+Z undoes a map edit. Your map and settings are kept in this browser.</p>
+  </div>
+</footer>
+
+<div id="swatches" aria-hidden="true"></div>
+
+<script src="js/grid-world.js"></script>
+<script src="js/planners.js"></script>
+<script src="js/planning-app.js"></script>
+</body>
+</html>

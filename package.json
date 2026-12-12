@@ -1,0 +1,8 @@
+{
+  "name": "ai-decision-making",
+  "private": true,
+  "description": "Tests for the planning visualizer, including a cross-check against the Java planners in src/planning",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

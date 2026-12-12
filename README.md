@@ -93,9 +93,11 @@ Association rule mining implementation:
    - Experiment with variable ordering heuristics
 
    #### 🗺️ Automated Planning
-   - Test planning domains: Blocks World, Vacuum Cleaner, Logistics
-   - Compare search algorithms: BFS, DFS, A*, Dijkstra
-   - Define custom initial and goal states
+   - Opens the planning visualizer (`visualizers/planning.html`)
+   - Draw walls and mud on a grid, or load a preset map (mud pond, dead end, maze…)
+   - Run BFS, DFS, Dijkstra and A* side by side (2 or 4 at once) and step, play or scrub through each search
+   - Tune A*'s heuristic weight to see what an overestimating heuristic does
+   - The planners are JavaScript ports of `src/planning`, checked against the Java code by `npm test`
 
    #### 📊 Data Mining
    - Analyze market basket data and web usage patterns
@@ -145,7 +147,7 @@ Association rule mining implementation:
 ### Automated Planning
 
 **Breadth-First Search:**
-- Guarantees optimal (shortest) plan
+- Finds the plan with the fewest actions (it ignores action costs)
 - Complete but may be memory intensive
 - Best for small to medium problems
 
@@ -160,8 +162,8 @@ Association rule mining implementation:
 - Best for problems with good heuristics
 
 **Dijkstra:**
-- Shortest path planning
-- Optimal for cost-based planning
+- Finds the cheapest plan
+- `DijkstraPlanner` settles every reachable state before picking the cheapest goal
 - Efficient for graph-based domains
 
 ### Data Mining
@@ -178,18 +180,20 @@ Association rule mining implementation:
 
 ## 🧪 Testing
 
-The implementation includes comprehensive test coverage:
+`representation.Main` runs a console demo of the core classes:
 
 ```bash
-# Run all tests
 java -cp bin representation.Main
-
-# Individual test categories:
-# - Variable and constraint tests
-# - CSP solver tests
-# - Planning algorithm tests
-# - Data mining tests
 ```
+
+The planning visualizer has its own tests (Node.js 18 or later; the cross-check also needs a JDK):
+
+```bash
+npm test
+```
+
+- `test/planners.test.js` checks the JavaScript planners on preset, maze and random maps: every plan is legal, BFS finds the fewest steps, and Dijkstra and A* (with an admissible heuristic) find the cheapest plan.
+- `test/java-cross-check.test.js` compiles `src/`, runs the Java planners on the same maps through `test/java/GridCrossCheck.java`, and checks that both sides agree on whether a plan exists and on its length or cost. It is skipped when `javac` is not installed.
 
 ## 📈 Performance Characteristics
 
@@ -218,7 +222,7 @@ java -cp bin representation.Main
 ### Adding New Planning Algorithms
 1. Implement the `Planner` interface
 2. Define your search strategy
-3. Add to the test suite
+3. To show it in the visualizer, port it to `visualizers/js/planners.js` as a generator that yields a frame per step, and add it to `test/java/GridCrossCheck.java` so `npm test` compares the two
 
 ### Adding New Data Mining Algorithms
 1. Extend `AbstractItemsetMiner` or `AbstractAssociationRuleMiner`
