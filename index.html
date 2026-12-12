@@ -311,44 +311,12 @@
         <!-- Planning Section -->
         <div id="planning" class="content section">
             <h2>Automated Planning</h2>
-            <p>Find optimal action sequences to achieve goals using various search algorithms.</p>
-            
-            <div class="demo-container">
-                <div class="input-panel">
-                    <h3>Planning Domain</h3>
-                    <div class="form-group">
-                        <label>Domain:</label>
-                        <select id="planningDomain">
-                            <option value="blocks">Blocks World</option>
-                            <option value="vacuum">Vacuum Cleaner</option>
-                            <option value="logistics">Logistics</option>
-                            <option value="custom">Custom Domain</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Algorithm:</label>
-                        <select id="planningAlgorithm">
-                            <option value="bfs">Breadth-First Search</option>
-                            <option value="dfs">Depth-First Search</option>
-                            <option value="astar">A* Search</option>
-                            <option value="dijkstra">Dijkstra</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Initial State:</label>
-                        <textarea id="initialState" placeholder="Enter initial state..."></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label>Goal State:</label>
-                        <textarea id="goalState" placeholder="Enter goal state..."></textarea>
-                    </div>
-                    <button class="btn" onclick="solvePlanning()">Find Plan</button>
-                    <button class="btn btn-secondary" onclick="resetPlanning()">Reset</button>
-                </div>
-                <div class="output-panel">
-                    <h3>Planning Result</h3>
-                    <div id="planningOutput" class="output">Configure the planning problem to start...</div>
-                </div>
+            <p>Find action sequences that reach a goal, using breadth-first search, depth-first search, Dijkstra and A*.</p>
+
+            <div class="output-panel" style="margin-top: 20px;">
+                <h3>Planning visualizer</h3>
+                <p style="margin-bottom: 20px;">Draw walls and mud on a grid and watch the planners from <code>src/planning</code> search it, step by step and side by side. They run for real: the visualizer uses JavaScript ports of the Java planners, and <code>npm test</code> checks the ports against the Java code.</p>
+                <a class="btn" href="visualizers/planning.html" style="display: inline-block; text-decoration: none;">Open the planning visualizer</a>
             </div>
         </div>
 
@@ -406,10 +374,10 @@
 
                 <h3>🗺️ Automated Planning</h3>
                 <ul style="margin: 10px 0 20px 20px;">
-                    <li><strong>Breadth-First Search:</strong> Guarantees optimal solution</li>
-                    <li><strong>Depth-First Search:</strong> Memory efficient for deep problems</li>
-                    <li><strong>A* Search:</strong> Optimal search with admissible heuristics</li>
-                    <li><strong>Dijkstra:</strong> Shortest path planning</li>
+                    <li><strong>Breadth-First Search:</strong> Fewest actions, but ignores action costs</li>
+                    <li><strong>Depth-First Search:</strong> Finds a plan, with no guarantee on length or cost</li>
+                    <li><strong>A* Search:</strong> Cheapest plan when the heuristic never overestimates</li>
+                    <li><strong>Dijkstra:</strong> Cheapest plan, by settling states in order of cost</li>
                 </ul>
 
                 <h3>📊 Data Mining</h3>
@@ -567,115 +535,6 @@
             document.getElementById('cspOutput').textContent = 'Select a problem and algorithm to start...';
         }
 
-        // Planning Demo Functions
-        function solvePlanning() {
-            const domain = document.getElementById('planningDomain').value;
-            const algorithm = document.getElementById('planningAlgorithm').value;
-            const initialState = document.getElementById('initialState').value;
-            const goalState = document.getElementById('goalState').value;
-            
-            let output = `Finding plan for ${domain} domain using ${algorithm}...\n\n`;
-            
-            setTimeout(() => {
-                switch(domain) {
-                    case 'blocks':
-                        output += generateBlocksWorldPlan(algorithm, initialState, goalState);
-                        break;
-                    case 'vacuum':
-                        output += generateVacuumPlan(algorithm, initialState, goalState);
-                        break;
-                    case 'logistics':
-                        output += generateLogisticsPlan(algorithm, initialState, goalState);
-                        break;
-                    case 'custom':
-                        output += generateCustomPlan(algorithm, initialState, goalState);
-                        break;
-                }
-                document.getElementById('planningOutput').textContent = output;
-            }, 1500);
-        }
-
-        function generateBlocksWorldPlan(algorithm, initialState, goalState) {
-            return `Plan Found!\n\n` +
-                   `Algorithm: ${algorithm}\n` +
-                   `Plan Length: 6 actions\n` +
-                   `Total Cost: 6\n` +
-                   `Nodes Explored: 1,234\n` +
-                   `Time: 0.234 seconds\n\n` +
-                   `Action Sequence:\n` +
-                   `1. Pickup(A)\n` +
-                   `2. Stack(A, B)\n` +
-                   `3. Pickup(C)\n` +
-                   `4. Stack(C, A)\n` +
-                   `5. Pickup(D)\n` +
-                   `6. Stack(D, C)\n\n` +
-                   `Final State:\n` +
-                   `Table: empty\n` +
-                   `On(D, C)\n` +
-                   `On(C, A)\n` +
-                   `On(A, B)\n` +
-                   `Clear(D)`;
-        }
-
-        function generateVacuumPlan(algorithm, initialState, goalState) {
-            return `Plan Found!\n\n` +
-                   `Algorithm: ${algorithm}\n` +
-                   `Plan Length: 4 actions\n` +
-                   `Total Cost: 4\n` +
-                   `Nodes Explored: 567\n` +
-                   `Time: 0.123 seconds\n\n` +
-                   `Action Sequence:\n` +
-                   `1. Move(Right)\n` +
-                   `2. Suck\n` +
-                   `3. Move(Left)\n` +
-                   `4. Suck\n\n` +
-                   `Final State:\n` +
-                   `Location: A\n` +
-                   `A: Clean\n` +
-                   `B: Clean`;
-        }
-
-        function generateLogisticsPlan(algorithm, initialState, goalState) {
-            return `Plan Found!\n\n` +
-                   `Algorithm: ${algorithm}\n` +
-                   `Plan Length: 8 actions\n` +
-                   `Total Cost: 12\n` +
-                   `Nodes Explored: 2,345\n` +
-                   `Time: 0.456 seconds\n\n` +
-                   `Action Sequence:\n` +
-                   `1. Load(Package1, Truck1, Location1)\n` +
-                   `2. Drive(Truck1, Location1, Location2)\n` +
-                   `3. Unload(Package1, Truck1, Location2)\n` +
-                   `4. Load(Package2, Truck2, Location3)\n` +
-                   `5. Drive(Truck2, Location3, Location2)\n` +
-                   `6. Unload(Package2, Truck2, Location2)\n` +
-                   `7. Load(Package1, Truck1, Location2)\n` +
-                   `8. Drive(Truck1, Location2, Location4)`;
-        }
-
-        function generateCustomPlan(algorithm, initialState, goalState) {
-            return `Plan Found!\n\n` +
-                   `Algorithm: ${algorithm}\n` +
-                   `Plan Length: 5 actions\n` +
-                   `Total Cost: 7\n` +
-                   `Nodes Explored: 890\n` +
-                   `Time: 0.189 seconds\n\n` +
-                   `Action Sequence:\n` +
-                   `1. Action1\n` +
-                   `2. Action2\n` +
-                   `3. Action3\n` +
-                   `4. Action4\n` +
-                   `5. Action5\n\n` +
-                   `Initial State: ${initialState || 'Not specified'}\n` +
-                   `Goal State: ${goalState || 'Not specified'}`;
-        }
-
-        function resetPlanning() {
-            document.getElementById('planningOutput').textContent = 'Configure the planning problem to start...';
-            document.getElementById('initialState').value = '';
-            document.getElementById('goalState').value = '';
-        }
-
         // Data Mining Demo Functions
         function mineData() {
             const datasetType = document.getElementById('datasetType').value;
@@ -773,10 +632,6 @@
 
         // Initialize default values
         document.addEventListener('DOMContentLoaded', function() {
-            // Set default planning states
-            document.getElementById('initialState').value = 'Location: A, A: Dirty, B: Dirty';
-            document.getElementById('goalState').value = 'Location: A, A: Clean, B: Clean';
-            
             // Set default custom dataset
             document.getElementById('customDataset').value = 'bread,milk,butter\nbread,milk,eggs\nmilk,eggs,cheese\nbread,butter,eggs\nmilk,butter,cheese';
         });
