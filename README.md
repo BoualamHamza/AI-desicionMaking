@@ -2,6 +2,8 @@
 
 This repository contains a comprehensive Java implementation of fundamental AI algorithms with an interactive web-based showcase UI.
 
+![The showcase home page: one card per topic (planning, constraint satisfaction, data mining), each with a picture drawn by the algorithms themselves](docs/screenshots/home.png)
+
 ## 🎯 Overview
 
 This project demonstrates three core areas of Artificial Intelligence:
@@ -94,6 +96,10 @@ Association rule mining implementation:
    - See pruned rows, clashes and backtracks on the board, and compare assignments tried with constraint checks
    - The solvers are JavaScript ports of `src/csp`, checked against the Java code by `npm test`
 
+   ![The N-Queens visualizer at step 12: Backtracking on the left, MAC on the right](docs/screenshots/queens.png)
+
+   *Step 12 on eight queens. Backtracking (left) has just put Q3 on Q1's diagonal and must try the next row. MAC (right) never tries that square: it has already crossed out the rows that can't work, and has just removed rows 3 and 6 from column 5.*
+
    #### 🗺️ Automated Planning
    - Opens the planning visualizer (`visualizers/planning.html`)
    - Draw walls and mud on a grid, or load a preset map (mud pond, dead end, maze…)
@@ -101,12 +107,20 @@ Association rule mining implementation:
    - Tune A*'s heuristic weight to see what an overestimating heuristic does
    - The planners are JavaScript ports of `src/planning`, checked against the Java code by `npm test`
 
+   ![The planning visualizer on the mud pond: breadth-first search on the left, A* on the right](docs/screenshots/planning.png)
+
+   *The mud pond, mid-search. BFS (left) is still spreading out in rings, and will go straight through the mud for a cost of 54. A* (right) has already found the route around it, cost 28, after expanding fewer squares.*
+
    #### 📊 Data Mining
    - Opens the Apriori visualizer (`visualizers/apriori.html`)
    - Edit a grid of baskets (up to 6 items and 16 baskets) or load a preset, and set the minimum support in baskets
    - Watch Apriori join, prune and count candidates on the itemset lattice, next to a miner that counts every itemset
    - Read the association rules with their support and confidence, filtered by a minimum confidence
    - Apriori is a JavaScript port of `src/datamining/Apriori.java`, checked against the Java code by `npm test`
+
+   ![The Apriori visualizer counting the pair bread and milk on the grocery baskets](docs/screenshots/apriori.png)
+
+   *Apriori counting {bread, milk} on the grocery baskets: the 5 baskets that hold both are marked in red. Dashed itemsets haven't been built; those containing apples never will be, because apples alone is infrequent.*
 
 ## 🎨 Features of the Showcase UI
 
